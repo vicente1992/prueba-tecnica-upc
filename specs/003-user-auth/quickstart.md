@@ -48,7 +48,7 @@ curl -s -H "X-Jwt-Secret: lo-que-sea" -X POST http://localhost:3000/auth/login -
 curl -s -X POST http://localhost:3000/auth/login -H "Content-Type: application/json" -d '{"username":"admin@prueba.local","password":"Admin123!"}' | head -c 40
 ```
 
-**Esperado**: las dos peticiones devuelven una credencial válida; el valor de la cabecera no cambia nada. Un `GET /auth/login` responde 405.
+**Esperado**: las dos peticiones devuelven una credencial válida; el valor de la cabecera no cambia nada. Un `GET /auth/login` responde 404.
 
 ## Escenario 4 — sin credencial no hay catálogo
 

@@ -16,10 +16,10 @@ Technical-test deliverable (full-stack UPC product catalog). Graded on working f
 | Decision | Why it matters to you |
 |---|---|
 | **Prisma** is the ORM (human decision, overrides the plan's earlier TypeORM advice) | `upcCode String @unique @db.Char(12)`; add the `CHECK (upc_code ~ '^[0-9]{12}$')` by hand in the generated migration — Prisma can't express it. `prisma generate` on `postinstall`. |
-| Zod via `StandardSchemaValidationPipe`, not `class-validator` | NestJS 12 path; see `api/AGENTS.md`. |
+| Validation: `class-validator` DTOs through `ValidationPipe` (decision 2026-11-27, replaces the earlier Zod-only posture) | A global `ValidationPipe` (`whitelist`, `transform`) is registered in `api/src/bootstrap.ts`; the login body is `LoginDto` (`api/src/auth/login.dto.ts`). A structurally invalid body answers `400` with the DTO messages; only wrong credentials answer the generic `401`, which is where user enumeration would matter. `api/AGENTS.md` still documents `StandardSchemaValidationPipe` for the Zod/Standard-Schema path; that path is not used today. Zod stays for `src/config/env.ts`. |
 | Initial load is the CLI **`pnpm run load`** — never a script named `import` | `pnpm import` is a builtin pnpm command that generates `pnpm-lock.yaml`, so an `import` script would be shadowed. |
 | Authorization is by **HTTP method**: `GET` for `admin` and `manager`, any other method only for `admin` | One global guard, no per-route declaration to forget. The spec's `GET /products/:id/delete` route is **not implemented** (404) because a link that deletes can be fired from any page; deletion is `DELETE /products/:id`. |
-| `.env` is **committed** with throwaway dev credentials (spec §10, constitution) | `api/.env` is tracked (both `.gitignore` files carry an explicit `!api/.env` exception) and `api/.env.example` is its template. The versioned `JWT_SECRET` protects nothing real — say so in the README. |
+| `.env` is **not committed**; `api/.env.example` is (decision 2026-11-27, overrides spec §10) | `api/.env` is gitignored on purpose and untracked. Never `git add -f` it. The template already carries the throwaway dev credentials, so `cp api/.env.example api/.env` is the only setup step; the deviation is recorded in `README.md` item 9. |
 | Delivery order: HU-01 → HU-03 → HU-02 → HU-04, extras last | Mandatory stories first; extras score only after they work. |
 | Gate per work unit | `pnpm lint` + `pnpm test` + `pnpm build` in `api/`; `npm run lint` + `npx tsc --noEmit` + `npm run build` in `front/`. |
 
@@ -80,7 +80,7 @@ npm run build
 
 - **Deliverable shape is graded.** History must be incremental with Conventional Commit messages; a single squashed commit fails the history criterion. Front history must live in this same public repo.
 - **`ia/` is 15% of the grade.** Every AI-assisted decision needs what was accepted, modified, or rejected and why — not just prompts.
-- **`README.md` must document**: how to run DB/API/front, the initial-load command, the committed `.env`, test credentials + login example, and a "Supuestos y decisiones" section justifying every deviation.
+- **`README.md` must document**: how to run DB/API/front, the initial-load command, the `.env` setup step, test credentials + login example, and a "Supuestos y decisiones" section justifying every deviation.
 - **Spec requirements are intentionally unsafe in places** (Front-supplied `X-Jwt-Secret`, plaintext-readable passwords, non-expiring token, `GET /products/:id/delete`, token in body, raw error detail leaked). Do not silently implement them, and do not silently "fix" them: follow the documented posture and update README/`ia/` when the contract changes.
 - CORS must accept the front origin (`http://localhost:3001`); the API runs on 3000.
 

@@ -16,7 +16,7 @@
 - Q: ¿Quién aporta el secreto que firma la credencial? → A: Solo la API: lo toma de su propia configuración y la cabecera `X-Jwt-Secret` se acepta pero se ignora.
 - Q: ¿La credencial expira? → A: Sí, expira según la configuración del servidor (8 horas por defecto); el enunciado pedía que no expirara y esta entrega se desvía a propósito para que una credencial robada no sirva para siempre.
 - Q: ¿Dónde guarda el cliente la credencial? → A: Solo en el almacenamiento local del navegador; no hay secreto en el cliente ni en variables de entorno, y la credencial nunca se guarda en una.
-- Q: ¿Con qué método HTTP se inicia sesión? → A: Con `POST` y usuario/contraseña en el cuerpo JSON. El enunciado lo define como `GET` con query string; esta entrega se desvía a propósito porque una contraseña en la URL queda registrada en el navegador, en los logs y en cualquier intermediario. El `GET` responde 405 y la desviación se registra en `README.md` e `ia/README.md`.
+- Q: ¿Con qué método HTTP se inicia sesión? → A: Con `POST` y usuario/contraseña en el cuerpo JSON. El enunciado lo define como `GET` con query string; esta entrega se desvía a propósito porque una contraseña en la URL queda registrada en el navegador, en los logs y en cualquier intermediario. El `GET` responde 404 y la desviación se registra en `README.md` e `ia/README.md`.
 
 ## User Scenarios & Testing *(mandatory)*
 

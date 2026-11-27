@@ -44,10 +44,11 @@ docker compose down -v     # elimina el contenedor y los datos
 
 ## 2. API (NestJS + Prisma)
 
-`api/.env` está versionado a propósito: el enunciado pide que el proyecto se levante sin configurar nada. Trae credenciales de desarrollo descartables que coinciden con el `docker-compose.yml`; `api/.env.example` es su plantilla y el `JWT_SECRET` versionado no protege nada real.
+`api/.env` **no se versiona**: se copia de `api/.env.example`, que trae las credenciales de desarrollo descartables que coinciden con el `docker-compose.yml`. Un archivo de entorno con secretos no va al repositorio aunque los valores sean de juguete; el `.gitignore` lo excluye y el `.env.example` es el único contrato versionado.
 
 ```bash
 cd api
+cp .env.example .env      # credenciales de desarrollo descartables
 pnpm install               # instala dependencias y genera el cliente Prisma
 pnpm run db:setup          # genera el cliente, aplica migraciones y siembra usuarios
 pnpm run load              # carga data/productos.csv en el catálogo
@@ -113,6 +114,27 @@ Se implementó como **comando de consola** y no como `POST /load`: el enunciado 
 
 Las contraseñas se guardan con **bcrypt** (costo 10) en `users.password_hash`. No hay contraseñas en texto plano en la base: la regla del enunciado de "leer la contraseña desde la base" se reemplaza por un reset administrativo, decisión documentada en **Supuestos y decisiones**.
 
+### Autenticación
+
+El inicio de sesión es `POST /auth/login` con cuerpo JSON y devuelve `{ accessToken }`:
+
+```bash
+curl -s -X POST http://localhost:3000/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"username":"admin@prueba.local","password":"Admin123!"}'
+```
+
+- La credencial es un JWT **HS256** firmado con `JWT_SECRET`, con el rol incluido, y vence según `JWT_EXPIRES_IN` (8 h por defecto).
+- Cualquier falla de autenticación responde el mismo `401` genérico: usuario inexistente, contraseña incorrecta, credencial manipulada o vencida. No se puede deducir qué cuentas existen.
+- El cuerpo del login se valida con un DTO de `class-validator` (`LoginDto`). Un cuerpo inválido —campo faltante, tipo incorrecto o contraseña de sólo espacios— responde `400` con el detalle de cada campo; el `401` genérico queda reservado para credenciales incorrectas, que es donde importa no revelar nada.
+
+El cliente **no envía** `X-Jwt-Secret`: el secreto vive solo en la API y la cabecera se ignora si llega.
+- Para las consultas se envía `Authorization: Bearer <accessToken>`; en las escrituras del contrato la credencial también se acepta en el campo `token` del cuerpo.
+- **Autorización por método HTTP**: `GET` para `admin` y `manager`; cualquier otro método solo para `admin`. Un `manager` que intente escribir recibe `403` y el catálogo no cambia.
+- `GET /products/:id/delete` **no existe**: un enlace que borra puede dispararse desde cualquier página. El borrado es `DELETE /products/:id`.
+- La sesión vive en el `localStorage` del navegador. Cerrar sesión descarta la credencial; no hay endpoint de logout porque no hay estado en el servidor.
+- CORS acepta solo los orígenes de `CORS_ORIGINS` (por defecto `http://localhost:3001`). Para probar desde otro origen, se agrega a `api/.env`.
+
 ## 3. Front (Next.js)
 
 ```bash
@@ -123,15 +145,19 @@ npm run dev -- -p 3001     # el enunciado espera el Front en 3001
 
 `next dev` sin `-p` toma el puerto 3000 y choca con la API.
 
-## Limitación conocida: Jest y los paquetes ESM de NestJS
+## Pruebas: Vitest en lugar de Jest
 
-NestJS 12 publica sus paquetes como **ESM únicamente** (`"type": "module"`, sin build CommonJS). Jest 30 solo puede hacer `require()` de un paquete ESM desde **Node 24.9 o superior**; con Node 22 aborta con `Jest encountered an unexpected token`.
+NestJS 12 publica sus paquetes como **ESM únicamente** (`"type": "module"`, sin build CommonJS). Jest 30 solo puede hacer `require()` de un paquete ESM desde **Node 24.9 o superior**; con Node 22 aborta con `Jest encountered an unexpected token`. Por eso `api/` usa **Vitest 5**, que trabaja ESM de forma nativa.
 
-Consecuencia práctica en este repositorio:
+```bash
+cd api
+pnpm test          # unitarias, sin framework de Nest
+pnpm test:e2e      # HTTP contra la app real y la base real
+```
 
-- Las pruebas unitarias cubren lógica que no importa el framework (por ejemplo el seed de usuarios y, más adelante, las reglas de productos y la verificación de permisos escritas como funciones puras).
-- La prueba e2e de este entregable valida las restricciones **en PostgreSQL real**, sin cargar NestJS.
-- Las pruebas HTTP con `@nestjs/testing` quedan pendientes de una decisión de toolchain: actualizar el runner a Node 24.9+, migrar `api/` a ESM completo, o usar Vitest para esos casos. Está anotado en `specs/001-database-setup/tasks.md` y en `ia/README.md`.
+- Las unitarias cubren lógica pura: verificación de contraseña, armado de la credencial, clasificación de métodos.
+- Las suites HTTP levantan la aplicación completa con `@nestjs/testing` y hablan con PostgreSQL: credenciales, 401, 403, CORS y releída del rol.
+- Las suites corren en serie porque comparten la misma base.
 
 ## Supuestos y decisiones
 
@@ -145,10 +171,10 @@ Cada desviación deliberada respecto del enunciado, con su motivo. El detalle t�
 6. **Autorización por método HTTP.** `GET` para `admin` y `manager`; `POST`, `PUT`, `PATCH` y `DELETE` sólo para `admin`. La regla vive en un guard global, así que una ruta nueva de escritura queda protegida sin anotarla.
 7. **Las fechas de auditoría son de la base.** `date_added` y `updated_date` los asigna PostgreSQL (defaults + triggers) e ignoran lo que envíe el cliente. Es una desviación del criterio 7 de HU-02, que pide aceptar esas fechas del formulario; se prioriza que la auditoría temporal no dependa de lo que declare el cliente.
 8. **La carga inicial será un comando (`pnpm run load`), no `POST /load`.** Evita un endpoint sin autenticación. No se llama `import` porque `pnpm import` es un comando nativo de pnpm.
-9. **El `.env` se versiona con credenciales descartables.** El enunciado lo exige para que el evaluador levante el proyecto sin configurar nada; el `JWT_SECRET` versionado no protege nada real y debe rotarse fuera de la prueba.
+9. **El `.env` no se versiona; se versiona su plantilla.** El enunciado pide un `.env` commiteado para que el evaluador levante el proyecto sin configurar nada. Se entrega `api/.env.example` con los mismos valores descartables y un solo paso (`cp .env.example .env`); versionar el archivo real normaliza subir secretos, y el `.gitignore` debería impedirlo siempre. La comodidad se conserva y el hábito peligroso no.
 10. **`products` no guarda `category_code`.** La categoría se deriva de la subcategoría, así que un producto no puede quedar en una categoría contradictoria.
 11. **"Cargar todas las filas tal como vienen" se cumple contabilizándolas, no insertándolas.** HU-01 pide no perder ningún registro; a la vez exige campos obligatorios y UPC único, que nueve filas del archivo incumplen. Se resuelve con dos niveles: las 120 filas quedan en `import_rows` con su motivo, y solo las 109 válidas entran al catálogo. Así no se pierde ni se inventa nada.
-12. **El error de login no distingue usuario inexistente de contraseña incorrecta.** El enunciado pide decir cuál de los dos datos falló; un mensaje distinto convierte el login en un oráculo que revela qué cuentas existen. Ambas fallas responden 401 con el mismo texto genérico.
+12. **El error de login no distingue usuario inexistente de contraseña incorrecta.** El enunciado pide decir cuál de los dos datos falló; un mensaje distinto convierte el login en un oráculo que revela qué cuentas existen. Ambas fallas responden 401 con el mismo texto genérico. Un cuerpo inválido (falta un campo, tipo incorrecto, contraseña de sólo espacios) sí responde 400 con el detalle del DTO, porque ahí no se revela ninguna cuenta.
 13. **CORS con lista blanca, no abierto.** El enunciado pide aceptar cualquier origen; con CORS abierto, cualquier página que el usuario visite puede leer respuestas autenticadas de la API desde su navegador. Se aceptan sólo los orígenes declarados en `CORS_ORIGINS` (por defecto `http://localhost:3001`). Para probar desde otro origen, se agrega a esa variable en `api/.env`; no hace falta tocar código.
-14. **El login es `POST`, no `GET`.** El enunciado lo define como `GET /auth/login?username=&password=`. Una contraseña en la URL queda en el historial del navegador, en los logs del servidor y en cualquier proxy; se usa `POST /auth/login` con cuerpo JSON y el `GET` responde 405. El mismo criterio se aplica a la credencial: nunca viaja en la URL.
+14. **El login es `POST`, no `GET`.** El enunciado lo define como `GET /auth/login?username=&password=`. Una contraseña en la URL queda en el historial del navegador, en los logs del servidor y en cualquier proxy; se usa `POST /auth/login` con cuerpo JSON y el `GET` responde 404 (la ruta no existe). El mismo criterio se aplica a la credencial: nunca viaja en la URL.
 

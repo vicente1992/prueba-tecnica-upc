@@ -21,23 +21,23 @@ Monorepo con dos apps independientes. Todo el trabajo de esta feature ocurre en 
 
 ## Phase 1: Setup (infraestructura compartida)
 
-- [ ] T001 Agregar `@nestjs/authentication@0.1.8` y `@nestjs/jwt@12.0.5` a las dependencias en `api/package.json` y correr `pnpm install`
-- [ ] T002 [P] Agregar `vitest@5.1.2` y `supertest` como dependencias de desarrollo en `api/package.json`
-- [ ] T003 Crear `api/vitest.config.ts` (unitarias, `globals: true`) y `api/vitest.e2e.config.ts` (suites `**/*.e2e-spec.ts`, ejecución en serie) y cambiar los scripts `test`/`test:e2e` a `vitest run` en `api/package.json`
-- [ ] T004 Migrar las 29 pruebas existentes a Vitest: borrar `api/jest.config.ts` y `api/test/jest-e2e.json`, quitar Jest/ts-jest de `api/package.json` y verificar que `api/test/catalog/*.spec.ts` y `api/test/database/*.spec.ts` siguen verdes sin cambios de lógica
-- [ ] T005 [P] Validar `JWT_EXPIRES_IN` (default `8h`) y `CORS_ORIGINS` (lista separada por comas, default `http://localhost:3001`) con Zod en `api/src/config/env.ts`, exponiendo los tipos en `Env`
-- [ ] T006 [P] Documentar `CORS_ORIGINS` en `api/.env.example` y agregar el valor por defecto en `api/.env`
+- [X] T001 Agregar `@nestjs/authentication@0.1.8` y `@nestjs/jwt@12.0.5` a las dependencias en `api/package.json` y correr `pnpm install`
+- [X] T002 [P] Agregar `vitest@5.1.2` y `supertest` como dependencias de desarrollo en `api/package.json`
+- [X] T003 Crear `api/vitest.config.ts` (unitarias, `globals: true`) y `api/vitest.e2e.config.ts` (suites `**/*.e2e-spec.ts`, ejecución en serie) y cambiar los scripts `test`/`test:e2e` a `vitest run` en `api/package.json`
+- [X] T004 Migrar las 29 pruebas existentes a Vitest: borrar `api/jest.config.ts` y `api/test/jest-e2e.json`, quitar Jest/ts-jest de `api/package.json` y verificar que `api/test/catalog/*.spec.ts` y `api/test/database/*.spec.ts` siguen verdes sin cambios de lógica
+- [X] T005 [P] Validar `JWT_EXPIRES_IN` (default `8h`) y `CORS_ORIGINS` (lista separada por comas, default `http://localhost:3001`) con Zod en `api/src/config/env.ts`, exponiendo los tipos en `Env`
+- [X] T006 [P] Documentar `CORS_ORIGINS` en `api/.env.example` y agregar el valor por defecto en `api/.env`
 
 ## Phase 2: Foundational (bloquea todas las historias)
 
-- [ ] T007 [P] Crear la lista de métodos de escritura (`POST`, `PUT`, `PATCH`, `DELETE`) en `api/src/authorization/write-methods.ts`
-- [ ] T008 [P] Definir `AuthenticatedUser` y los claims de la credencial en `api/src/auth/auth.types.ts`, tomando `users.id`, `users.username` y `users.role` de `data-model.md` → `Usuario.id`, `Usuario.username`, `Usuario.role`
-- [ ] T009 Implementar `api/src/authorization/write-access.guard.ts`: deja pasar `GET` a cualquier sesión válida y exige rol `admin` para todo método de escritura, leyendo el rol de `Usuario.role` en `data-model.md`
-- [ ] T010 Implementar `api/src/authorization/authorization.module.ts` registrando el guard de escritura como guard global, después del de autenticación
-- [ ] T011 Implementar `api/src/auth/jwt-authentication.provider.ts`: extender `AuthenticationProvider`, registrar el provider, leer `Authorization: Bearer`, verificar con `JwtService` y cargar el usuario desde Prisma en cada petición (invariante I3 de `data-model.md`)
-- [ ] T012 Implementar `api/src/auth/auth.module.ts` con `AuthenticationModule.forRoot({ refreshToken: false })`, `JwtModule.register` con `JWT_SECRET`/`JWT_EXPIRES_IN` y el provider de T011
-- [ ] T013 Extraer `setupApp(app)` a `api/src/bootstrap.ts` (CORS con la lista de `CORS_ORIGINS` y `credentials: false`, `enableShutdownHooks`, validación de entrada) y usarlo desde `api/src/main.ts` y desde las pruebas
-- [ ] T014 Importar `EnvModule`, `PrismaModule`, `AuthModule` y `AuthorizationModule` en `api/src/app.module.ts`, con `AuthModule` antes de `AuthorizationModule`
+- [X] T007 [P] Crear la lista de métodos de escritura (`POST`, `PUT`, `PATCH`, `DELETE`) en `api/src/authorization/write-methods.ts`
+- [X] T008 [P] Definir `AuthenticatedUser` y los claims de la credencial en `api/src/auth/auth.types.ts`, tomando `users.id`, `users.username` y `users.role` de `data-model.md` → `Usuario.id`, `Usuario.username`, `Usuario.role`
+- [X] T009 Implementar `api/src/authorization/write-access.guard.ts`: deja pasar `GET` a cualquier sesión válida y exige rol `admin` para todo método de escritura, leyendo el rol de `Usuario.role` en `data-model.md`
+- [X] T010 Implementar `api/src/authorization/authorization.module.ts` registrando el guard de escritura como guard global, después del de autenticación
+- [X] T011 Implementar `api/src/auth/jwt-authentication.provider.ts`: extender `AuthenticationProvider`, registrar el provider, leer `Authorization: Bearer`, verificar con `JwtService` y cargar el usuario desde Prisma en cada petición (invariante I3 de `data-model.md`)
+- [X] T012 Implementar `api/src/auth/auth.module.ts` con `AuthenticationModule.forRoot({ refreshToken: false })`, `JwtModule.register` con `JWT_SECRET`/`JWT_EXPIRES_IN` y el provider de T011
+- [X] T013 Extraer `setupApp(app)` a `api/src/bootstrap.ts` (CORS con la lista de `CORS_ORIGINS` y `credentials: false`, `enableShutdownHooks`, validación de entrada) y usarlo desde `api/src/main.ts` y desde las pruebas
+- [X] T014 Importar `EnvModule`, `PrismaModule`, `AuthModule` y `AuthorizationModule` en `api/src/app.module.ts`, con `AuthModule` antes de `AuthorizationModule`
 
 ## Phase 3: User Story 1 — Iniciar sesión y recibir una credencial (P1)
 
@@ -45,12 +45,12 @@ Monorepo con dos apps independientes. Todo el trabajo de esta feature ocurre en 
 
 **Independent Test**: login correcto con ambas cuentas devuelve un JWT utilizable; usuario inexistente y contraseña incorrecta devuelven el mismo cuerpo y un tiempo comparable.
 
-- [ ] T015 [US1] Crear el esquema Zod del cuerpo (`username` y `password` obligatorios y no vacíos) en `api/src/auth/login-body.ts`, referenciando `data-model.md` → `Usuario.username`
-- [ ] T016 [US1] Implementar `api/src/auth/auth.service.ts`: buscar el usuario por `username`, comparar con `bcrypt.compare` contra `password_hash` usando un hash señuelo cuando no existe (regla 3 de `data-model.md` → `Usuario.password_hash`), y firmar la credencial con `JwtService` incluyendo `sub`, `username` y `role`
-- [ ] T017 [US1] Implementar `api/src/auth/auth.controller.ts` con `POST /auth/login` + `@HttpCode(200)`, marcado `@Public()`, que valida el cuerpo, devuelve `{ accessToken }` y el 401 genérico de `contracts/auth-api.md`
-- [ ] T018 [US1] Escribir la unitaria `api/test/auth/auth.service.spec.ts`: usuario inexistente y contraseña incorrecta producen el mismo resultado, el hash almacenado nunca aparece en la respuesta y el token trae `sub`, `username`, `role` y `exp`
-- [ ] T019 [US1] Escribir la suite HTTP `api/test/auth/login.e2e-spec.ts`: 200 con `accessToken` para ambas cuentas, 401 con el mismo cuerpo en las tres fallas, `X-Jwt-Secret` presente con cualquier valor da el mismo resultado que su ausencia, y `exp - iat` equivale a 8 horas
-- [ ] T020 [US1] Agregar a `api/test/fixtures/test-app.ts` el arranque de la app real (`Test.createTestingModule({ imports: [AppModule] })` + `setupApp`) reutilizable por las suites HTTP
+- [X] T015 [US1] Crear el esquema Zod del cuerpo (`username` y `password` obligatorios y no vacíos) en `api/src/auth/login-body.ts`, referenciando `data-model.md` → `Usuario.username`
+- [X] T016 [US1] Implementar `api/src/auth/auth.service.ts`: buscar el usuario por `username`, comparar con `bcrypt.compare` contra `password_hash` usando un hash señuelo cuando no existe (regla 3 de `data-model.md` → `Usuario.password_hash`), y firmar la credencial con `JwtService` incluyendo `sub`, `username` y `role`
+- [X] T017 [US1] Implementar `api/src/auth/auth.controller.ts` con `POST /auth/login` + `@HttpCode(200)`, marcado `@Public()`, que valida el cuerpo, devuelve `{ accessToken }` y el 401 genérico de `contracts/auth-api.md`
+- [X] T018 [US1] Escribir la unitaria `api/test/auth/auth.service.spec.ts`: usuario inexistente y contraseña incorrecta producen el mismo resultado, el hash almacenado nunca aparece en la respuesta y el token trae `sub`, `username`, `role` y `exp`
+- [X] T019 [US1] Escribir la suite HTTP `api/test/auth/login.e2e-spec.ts`: 200 con `accessToken` para ambas cuentas, 401 con el mismo cuerpo en las tres fallas, `X-Jwt-Secret` presente con cualquier valor da el mismo resultado que su ausencia, y `exp - iat` equivale a 8 horas
+- [X] T020 [US1] Agregar a `api/test/fixtures/test-app.ts` el arranque de la app real (`Test.createTestingModule({ imports: [AppModule] })` + `setupApp`) reutilizable por las suites HTTP
 
 ## Phase 4: User Story 2 — Proteger los recursos (P1)
 
@@ -58,10 +58,10 @@ Monorepo con dos apps independientes. Todo el trabajo de esta feature ocurre en 
 
 **Independent Test**: sin credencial, con credencial manipulada y con credencial vencida la respuesta es 401; con credencial válida la ruta responde.
 
-- [ ] T021 [US2] Usar la ruta existente de `api/src/app.controller.ts` como sujeto observable del guard: sin credencial responde 401 y con credencial válida responde 200
-- [ ] T022 [US2] Escribir la unitaria `api/test/authorization/catalog.policy.spec.ts` con la matriz de `contracts/authorization.md`: `admin` con ambos permisos, `manager` sólo lectura, rol desconocido sin permisos
-- [ ] T023 [US2] Escribir la suite HTTP `api/test/auth/authorization.e2e-spec.ts`: 401 sin `Authorization`, 401 con firma inválida, 401 con credencial vencida y 200 con credencial válida; en los tres rechazos el cuerpo es idéntico y no viaja ningún dato
-- [ ] T024 [US2] Verificar en `api/test/auth/authorization.e2e-spec.ts` que una ruta sin política declarada responde 403 a una sesión válida, confirmando que la autorización falla cerrada
+- [X] T021 [US2] Usar la ruta existente de `api/src/app.controller.ts` como sujeto observable del guard: sin credencial responde 401 y con credencial válida responde 200
+- [X] T022 [US2] Escribir la unitaria `api/test/authorization/catalog.policy.spec.ts` con la matriz de `contracts/authorization.md`: `admin` con ambos permisos, `manager` sólo lectura, rol desconocido sin permisos
+- [X] T023 [US2] Escribir la suite HTTP `api/test/auth/authorization.e2e-spec.ts`: 401 sin `Authorization`, 401 con firma inválida, 401 con credencial vencida y 200 con credencial válida; en los tres rechazos el cuerpo es idéntico y no viaja ningún dato
+- [X] T024 [US2] Verificar en `api/test/auth/authorization.e2e-spec.ts` que una ruta sin política declarada responde 403 a una sesión válida, confirmando que la autorización falla cerrada
 
 ## Phase 5: User Story 3 — Permisos diferenciados (P2)
 
@@ -69,10 +69,10 @@ Monorepo con dos apps independientes. Todo el trabajo de esta feature ocurre en 
 
 **Independent Test**: con sesión `manager`, una escritura devuelve 403 y el catálogo no cambia; con sesión `admin`, la misma operación no devuelve 403.
 
-- [ ] T025 [US3] Crear el controlador de sonda `api/test/fixtures/probe.controller.ts` con una ruta `GET` y una `DELETE` sobre el mismo recurso, montado sólo en el módulo de pruebas, para observar el guard por método
-- [ ] T026 [US3] Escribir la suite HTTP `api/test/auth/permissions.e2e-spec.ts`: `manager` recibe 403 en la ruta de escritura y 200 en la de lectura, `admin` recibe 200 en ambas, y una escritura rechazada no altera `products`
-- [ ] T027 [US3] Agregar a `api/test/auth/permissions.e2e-spec.ts` el caso de `DELETE` con sesión `manager`: 403 y el registro intacto; y que `GET /products/:id/delete` responda 404
-- [ ] T028 [US3] Escribir la suite HTTP `api/test/auth/cors.e2e-spec.ts`: un origen de `CORS_ORIGINS` recibe `Access-Control-Allow-Origin`, un origen ajeno no lo recibe, y el preflight acepta `Authorization` y `X-Jwt-Secret`
+- [X] T025 [US3] Crear el controlador de sonda `api/test/fixtures/probe.controller.ts` con una ruta `GET` y una `DELETE` sobre el mismo recurso, montado sólo en el módulo de pruebas, para observar el guard por método
+- [X] T026 [US3] Escribir la suite HTTP `api/test/auth/permissions.e2e-spec.ts`: `manager` recibe 403 en la ruta de escritura y 200 en la de lectura, `admin` recibe 200 en ambas, y una escritura rechazada no altera `products`
+- [X] T027 [US3] Agregar a `api/test/auth/permissions.e2e-spec.ts` el caso de `DELETE` con sesión `manager`: 403 y el registro intacto; y que `GET /products/:id/delete` responda 404
+- [X] T028 [US3] Escribir la suite HTTP `api/test/auth/cors.e2e-spec.ts`: un origen de `CORS_ORIGINS` recibe `Access-Control-Allow-Origin`, un origen ajeno no lo recibe, y el preflight acepta `Authorization` y `X-Jwt-Secret`
 
 ## Phase 6: User Story 4 — Sesión persistente y cierre (P2)
 
@@ -80,16 +80,16 @@ Monorepo con dos apps independientes. Todo el trabajo de esta feature ocurre en 
 
 **Independent Test**: un token válido sigue sirviendo tras recargar; al cambiar el rol en la base el mismo token pierde escritura; sin credencial el catálogo responde 401.
 
-- [ ] T029 [US4] Escribir la suite HTTP `api/test/auth/session.e2e-spec.ts`: cambiar `users.role` a `manager` hace que un token emitido como `admin` reciba 403 sin esperar la expiración, y borrar el usuario hace que su token reciba 401
-- [ ] T030 [US4] Documentar en `README.md` el contrato de sesión del cliente: credencial en el almacenamiento local, sin secreto en el Front, y cierre de sesión que descarta la credencial sin endpoint en el servidor
+- [X] T029 [US4] Escribir la suite HTTP `api/test/auth/session.e2e-spec.ts`: cambiar `users.role` a `manager` hace que un token emitido como `admin` reciba 403 sin esperar la expiración, y borrar el usuario hace que su token reciba 401
+- [X] T030 [US4] Documentar en `README.md` el contrato de sesión del cliente: credencial en el almacenamiento local, sin secreto en el Front, y cierre de sesión que descarta la credencial sin endpoint en el servidor
 
 ## Phase 7: Polish
 
-- [ ] T031 [P] Documentar en `README.md` el inicio de sesión con `curl`, las dos cuentas, la vigencia de 8 horas, `CORS_ORIGINS` y la relación entre los ítems 1, 3, 12 y 13 de "Supuestos y decisiones"
-- [ ] T032 [P] Registrar en `ia/README.md` la tabla de decisiones de la feature: paquetes de primera parte, provider propio por el secreto de 19 bytes, hash señuelo, permiso y no verbo, lista blanca de CORS, migración a Vitest
-- [ ] T033 Ejecutar la puerta de calidad en `api/`: `pnpm lint`, `pnpm test`, `pnpm test:e2e`, `pnpm build`
-- [ ] T034 Validar los seis escenarios de `specs/003-user-auth/quickstart.md` con la API levantada y anotar los resultados observados
-- [ ] T035 Marcar las tareas completadas en `specs/003-user-auth/tasks.md` y proponer los mensajes de commit por unidad de trabajo, sin ejecutarlos
+- [X] T031 [P] Documentar en `README.md` el inicio de sesión con `curl`, las dos cuentas, la vigencia de 8 horas, `CORS_ORIGINS` y la relación entre los ítems 1, 3, 12 y 13 de "Supuestos y decisiones"
+- [X] T032 [P] Registrar en `ia/README.md` la tabla de decisiones de la feature: paquetes de primera parte, provider propio por el secreto de 19 bytes, hash señuelo, permiso y no verbo, lista blanca de CORS, migración a Vitest
+- [X] T033 Ejecutar la puerta de calidad en `api/`: `pnpm lint`, `pnpm test`, `pnpm test:e2e`, `pnpm build`
+- [X] T034 Validar los seis escenarios de `specs/003-user-auth/quickstart.md` con la API levantada y anotar los resultados observados
+- [X] T035 Marcar las tareas completadas en `specs/003-user-auth/tasks.md` y proponer los mensajes de commit por unidad de trabajo, sin ejecutarlos
 
 ---
 

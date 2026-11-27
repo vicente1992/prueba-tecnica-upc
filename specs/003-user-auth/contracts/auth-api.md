@@ -6,7 +6,7 @@
 
 Inicio de sesión con usuario y contraseña en el cuerpo JSON.
 
-**Desviación deliberada**: el enunciado lo define como `GET /auth/login?username=&password=`. Una contraseña en la URL queda en el historial del navegador, en los logs del servidor y en cualquier proxy intermedio. Se usa `POST` con cuerpo y el `GET` no existe: responde 405. Queda registrado en `README.md` e `ia/README.md`.
+**Desviación deliberada**: el enunciado lo define como `GET /auth/login?username=&password=`. Una contraseña en la URL queda en el historial del navegador, en los logs del servidor y en cualquier proxy intermedio. Se usa `POST` con cuerpo y el `GET` no existe: responde 404. Queda registrado en `README.md` e `ia/README.md`.
 
 ### Request
 
@@ -22,7 +22,7 @@ Content-Type: application/json
 | `username` | sí | Se compara contra `users.username`; vacío o ausente es credencial inválida |
 | `password` | sí | Se compara con bcrypt contra el hash almacenado; vacío o ausente es credencial inválida |
 
-Un cuerpo que no es JSON válido o que no trae los dos campos responde el mismo 401 genérico, no un 400: no se distingue "te falta un dato" de "el dato es incorrecto".
+Un cuerpo inválido —JSON ilegible, campo faltante, tipo incorrecto o contraseña de sólo espacios— responde `400` con el detalle de cada campo (`LoginDto`, `ValidationPipe` global). El `401` genérico queda reservado para credenciales incorrectas: es donde distinguir usuario de contraseña sería un oráculo.
 
 ### 200 OK
 
@@ -65,7 +65,7 @@ No hay diferencia de mensaje ni de tiempo perceptible entre usuario inexistente 
 
 ## GET /auth/login
 
-**No existe.** Responde 405. Ver la desviación al inicio de este documento.
+**No existe.** Responde 404. Ver la desviación al inicio de este documento.
 
 ## GET /auth/logout
 
