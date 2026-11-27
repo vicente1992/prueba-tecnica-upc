@@ -2,7 +2,7 @@
 
 **Herramienta:** OpenCode (DeepSeek V4.1 Flash)
 **Fecha:** 2026-11-27
-**Archivos modificados:** el plan de trabajo (v1 → v2, documento interno fuera del repositorio) y `ia/README.md`
+**Archivos modificados:** el plan de trabajo (v1 → v2, documento interno no versionado: `ia/analisis-y-lineamientos.md`) y `ia/README.md`
 
 ## Prompt
 

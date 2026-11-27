@@ -18,7 +18,7 @@ Technical-test deliverable (full-stack UPC product catalog). Graded on working f
 | **Prisma** is the ORM (human decision, overrides the plan's earlier TypeORM advice) | `upcCode String @unique @db.Char(12)`; add the `CHECK (upc_code ~ '^[0-9]{12}$')` by hand in the generated migration — Prisma can't express it. `prisma generate` on `postinstall`. |
 | Zod via `StandardSchemaValidationPipe`, not `class-validator` | NestJS 12 path; see `api/AGENTS.md`. |
 | Initial load is the CLI **`pnpm run load`** — never a script named `import` | `pnpm import` is a builtin pnpm command that generates `pnpm-lock.yaml`, so an `import` script would be shadowed. |
-| Authorization is by **permission** (`products:write`), not by HTTP verb | The spec's `GET /products/:id/delete` would otherwise let a `manager` delete. Keep `DELETE /products/:id` as primary plus that GET route as documented compatibility, guarded by `Authorization: Bearer`. |
+| Authorization is by **HTTP method**: `GET` for `admin` and `manager`, any other method only for `admin` | One global guard, no per-route declaration to forget. The spec's `GET /products/:id/delete` route is **not implemented** (404) because a link that deletes can be fired from any page; deletion is `DELETE /products/:id`. |
 | `.env` is **committed** with throwaway dev credentials (spec §10, constitution) | `api/.env` is tracked (both `.gitignore` files carry an explicit `!api/.env` exception) and `api/.env.example` is its template. The versioned `JWT_SECRET` protects nothing real — say so in the README. |
 | Delivery order: HU-01 → HU-03 → HU-02 → HU-04, extras last | Mandatory stories first; extras score only after they work. |
 | Gate per work unit | `pnpm lint` + `pnpm test` + `pnpm build` in `api/`; `npm run lint` + `npx tsc --noEmit` + `npm run build` in `front/`. |
@@ -40,7 +40,7 @@ Installed with `specify-cli` 1.4.5, `opencode` integration, extensions `git` + `
 | `api/` | NestJS 12 (Express), port 3000. Scaffold only. |
 | `front/` | Next.js 16.4 App Router + React 19 + Tailwind 4, expected on port 3001. Scaffold only. |
 | `data/productos.csv` | 120 data rows; official business source for the initial load. |
-| `ia/` | Required deliverable (15% of grade): `README.md` + `prompts/`. The working analysis stays outside the repo. |
+| `ia/` | Required deliverable (15% of grade): `README.md` + `prompts/`, plus `analisis-y-lineamientos.md` — the developer's private working analysis, kept in the folder but gitignored and never committed. |
 | `.agents/skills/` | 13 version-matched skills (`nestjs-*`, `next-*`) pinned by `skills-lock.json`. |
 | `docker-compose.yml` | PostgreSQL 16 + optional Adminer (`--profile tools`). |
 

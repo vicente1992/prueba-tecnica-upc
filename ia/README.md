@@ -6,7 +6,7 @@ Este documento registra qué herramientas de IA se usaron, para qué, y qué se 
 
 | Herramienta | Modelo | Uso |
 |---|---|---|
-| Claude Code | Opus 5.5 | Análisis inicial del enunciado y del CSV; redacción del plan de trabajo (documento interno, fuera del repositorio) |
+| Claude Code | Opus 5.5 | Análisis inicial del enunciado y del CSV; redacción del plan de trabajo (`ia/analisis-y-lineamientos.md`, documento interno no versionado) |
 | OpenCode | DeepSeek V4.1 Flash | Creación de `AGENTS.md`, configuración de Spec Kit, auditoría del plan contra el CSV real y el stack instalado, redacción de la documentación de `ia/` |
 | Spec Kit (`specify-cli` 1.4.5) | — | Flujo de especificación: constitución del proyecto y, a partir de ella, especificaciones por historia de usuario |
 
@@ -20,11 +20,11 @@ ia/
   prompts/       # prompts utilizados, con el resultado y la decisión tomada
 ```
 
-El análisis detallado del enunciado y del CSV es un documento de trabajo interno: sustenta las decisiones de este README, pero no se versiona.
+El análisis detallado del enunciado y del CSV vive en `ia/analisis-y-lineamientos.md` como documento de trabajo interno: sustenta las decisiones de este README, pero no se versiona (está en `.gitignore`).
 
 ## Cómo se trabajó
 
-1. **Análisis antes de codificar.** La IA leyó el enunciado, el `docker-compose.yml`, el `README.md` y el CSV, y produjo un plan con las trampas detectadas. Ese plan es un documento de trabajo interno y no forma parte de la entrega; lo que queda versionado es el criterio, en las tablas de aceptado, modificado y descartado de este README.
+1. **Análisis antes de codificar.** La IA leyó el enunciado, el `docker-compose.yml`, el `README.md` y el CSV, y produjo un plan con las trampas detectadas. Ese plan vive en `ia/analisis-y-lineamientos.md`, no se versiona y no forma parte de la entrega; lo que queda versionado es el criterio, en las tablas de aceptado, modificado y descartado de este README.
 2. **Verificación contra los datos.** Ninguna afirmación del plan se dio por buena: se parseó el CSV con un script propio (módulo `csv` de Python) y se contaron filas, duplicados, formatos y fechas. Lo que no coincidió se corrigió en el plan y quedó anotado abajo.
 3. **Verificación contra el stack.** Antes de fijar decisiones técnicas se leyó el `AGENTS.md` de `api/` que documenta NestJS 12 y se comprobó el comportamiento real de las herramientas (por ejemplo, que `pnpm import` es un comando nativo de pnpm).
 4. **Constitución antes de especificar.** Se ratificó `.specify/memory/constitution.md` con los principios del proyecto, para que las especificaciones posteriores no reinventen las decisiones de seguridad y de integridad de datos.
