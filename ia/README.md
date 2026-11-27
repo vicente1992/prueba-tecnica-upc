@@ -1,0 +1,76 @@
+# Uso de inteligencia artificial en esta prueba
+
+Este documento registra qué herramientas de IA se usaron, para qué, y qué se hizo con lo que produjeron.
+
+## Herramientas
+
+| Herramienta | Modelo | Uso |
+|---|---|---|
+| Claude Code | Opus 5.5 | Análisis inicial del enunciado y del CSV; redacción de `ia/planes/01-analisis-y-lineamientos.md` (v1) |
+| OpenCode | DeepSeek V4.1 Flash | Creación de `AGENTS.md`, configuración de Spec Kit, auditoría del plan contra el CSV real y el stack instalado, redacción de la documentación de `ia/` |
+| Spec Kit (`specify-cli` 1.4.5) | — | Flujo de especificación: constitución del proyecto y, a partir de ella, especificaciones por historia de usuario |
+
+No se usó IA generativa para escribir código de la aplicación todavía: al 2026-11-27 el repositorio contiene el enunciado, el dataset, el scaffold de `api/` y `front/`, la configuración de Spec Kit y esta documentación.
+
+## Estructura
+
+```
+ia/
+  README.md      # este archivo: herramientas, criterio y qué se aceptó o descartó
+  prompts/       # prompts utilizados, con el resultado y la decisión tomada
+  planes/        # planes y diseños generados por la IA
+```
+
+## Cómo se trabajó
+
+1. **Análisis antes de codificar.** La IA leyó el enunciado, el `docker-compose.yml`, el `README.md` y el CSV, y produjo un plan con las trampas detectadas. Ese plan está en `ia/planes/01-analisis-y-lineamientos.md`.
+2. **Verificación contra los datos.** Ninguna afirmación del plan se dio por buena: se parseó el CSV con un script propio (módulo `csv` de Python) y se contaron filas, duplicados, formatos y fechas. Lo que no coincidió se corrigió en el plan y quedó anotado abajo.
+3. **Verificación contra el stack.** Antes de fijar decisiones técnicas se leyó el `AGENTS.md` de `api/` que documenta NestJS 12 y se comprobó el comportamiento real de las herramientas (por ejemplo, que `pnpm import` es un comando nativo de pnpm).
+4. **Constitución antes de especificar.** Se ratificó `.specify/memory/constitution.md` con los principios del proyecto, para que las especificaciones posteriores no reinventen las decisiones de seguridad y de integridad de datos.
+
+## Qué se aceptó, qué se modificó y qué se descartó
+
+### Aceptado
+
+- **El diagnóstico central:** el enunciado contiene requisitos inseguros a propósito (`X-Jwt-Secret`, contraseñas legibles, token sin expiración, borrado por GET, auditoría enviada por el cliente, errores con detalle interno). Se acepta y se convierte en la columna vertebral de la sección "Supuestos y decisiones" del README.
+- **El error de modelado del UPC:** guardarlo como número pierde el cero inicial del Id 102 y lo hace colisionar con el Id 103. Se acepta la propuesta de `char(12)` con `CHECK` y `UNIQUE`.
+- **El `Id` del CSV no puede ser clave primaria:** el Id 2 y el Id 50 aparecen dos veces. Se acepta.
+- **La carga en dos niveles** (`import_rows` cruda + catálogo limpio) como forma de cumplir "cargar todas las filas" sin violar las reglas de negocio.
+- **La descripción vacía se acepta:** el enunciado solo obliga `upcCode`, `categoryCode` y `subCategoryCode`. Verificado contra el texto.
+- **El CLI en lugar de `POST /load`:** evita un endpoint sin autenticación y cumple el "comando documentado" del Definition of Done.
+
+### Modificado
+
+| Lo que dijo la IA | Por qué se cambió | Qué se hizo |
+|---|---|---|
+| "Fila 118: coma sin comillas, la fila queda con 10 columnas" | El diagnóstico era impreciso. La línea real es `118,Cereal Maíz Azucarado 500g, Pack 2,930103105183,...`: hay un **campo extra** (`" Pack 2"`) que desplaza el UPC real a la columna de categoría | Se corrigió el diagnóstico y se cambió la detección: la carga rechaza por **cantidad de columnas ≠ 9**, no por comas en la descripción |
+| "Carga inicial con `npm run import`" | `api/` usa pnpm, no npm; y `pnpm import` es un comando nativo de pnpm (genera `pnpm-lock.yaml` desde otro lockfile), así que un script llamado `import` quedaría tapado | El script se llama `load` y se documenta como `pnpm run load` |
+| "Validar el dígito de control del UPC-A" (opcional) | De 114 UPC de 12 dígitos únicos, solo `600133890832` no lo cumple. Aplicarlo como regla dura eliminaría una fila legítima | Queda como **advertencia**, nunca como rechazo |
+| "Validación con `class-validator`" | El `AGENTS.md` de `api/` documenta que NestJS 12 usa `StandardSchemaValidationPipe` con Zod/Valibot; `class-validator` sigue funcionando pero por otra vía | Se eligió Zod + `StandardSchemaValidationPipe` para no mezclar dos mecanismos |
+| "Prisma (más rápido) o TypeORM" | Dejar el ORM abierto impide planificar las migraciones, que son un requisito del Definition of Done | Se eligió TypeORM: es primera parte en NestJS 12, no necesita generación de cliente y permite SQL crudo para el `CHECK` |
+| "El servidor llena `now()` y el usuario del JWT" en los campos de auditoría | Choca de frente con el criterio 7 de HU-02, que es obligatorio y pide que el formulario envíe esas cuatro fechas y queden registradas | Se aceptan y validan del cliente, con `modifiedBy` cayendo al usuario del JWT cuando falta, y se documenta el riesgo de falseo |
+| Plan de commits en inglés con `chore: scaffold api and web projects` | Ese commit ya existía (`5edba05`) y el enunciado da los ejemplos en español | Se reescribió la tabla de commits en español y con el estado real de cada uno |
+| "Guard por rol `@Roles('admin')`" | Aplicado por verbo HTTP, un manager podría borrar usando `GET /products/:id/delete`, que el propio enunciado define como GET | La autorización pasó a ser por **permiso** (`products:write`), verificado en el handler |
+| "`DELETE /products/:id`" sin más | El enunciado puede probarse con la ruta literal, y el criterio de funcionalidad pesa 30 % | Se mantiene `DELETE` como principal y se agrega `GET /products/:id/delete` como compatibilidad, exigiendo `Authorization: Bearer` |
+
+### Descartado
+
+- **`POST /auth/login` como única vía, eliminando `GET`.** Se prefiere `POST`, pero la ruta `GET` del enunciado se conserva como alias mientras el tiempo lo permita: es la única forma de no perder puntos si el evaluador prueba el contrato literal.
+- **Enviar el `X-Jwt-Secret` desde el Front.** Descartado sin excepción: anula la autenticación completa. El header se ignora si llega.
+- **Contraseñas en texto plano para que "soporte las lea".** Descartado; se usa bcrypt y se documenta que soporte resetea.
+- **Aceptar el UPC de 11 dígitos rellenando con ceros.** Descartado: crearía una colisión con el Id 102.
+- **Reconstruir la fila 118 adivinando la posición de las columnas.** Descartado: el dato estaría inventado. Se conserva cruda en `import_rows` con motivo de rechazo.
+- **El endpoint `POST /load` sin token.** Descartado a favor del comando `pnpm run load`.
+- **La extensión `e2e` de Spec Kit con Playwright MCP.** Descartado: este proyecto no tiene harness E2E y habría agregado una dependencia que el evaluador no puede correr.
+- **Copiar la constitución de otro proyecto.** Descartado: los principios se redactaron para este repositorio.
+
+## Registro de verificación
+
+Comandos y hallazgos que respaldan los números del plan (120 filas, 9 rechazadas, 111 válidas, 109 productos, 5 categorías, 17 subcategorías):
+
+- Parseo del CSV con el módulo `csv` de Python: 120 filas de datos, una sola con 10 campos (línea 116, Id 118).
+- Conteo de duplicados: `Id` 2 y `Id` 50 repetidos; UPC `778100434956` repetido en las líneas 3 y 17 (ambos Id 2, mismo producto) y `731135748917` en las líneas 10 y 11 (Ids 9 y 101, productos distintos).
+- Validación de formato: 4 UPC no tienen 12 dígitos (Ids 103, 104, 105, 118).
+- Validación de fechas: `2026-02-30` (Id 115) no existe en el calendario; `15/03/2026 10:00` (Id 116) no es ISO 8601.
+- Dígito de control UPC-A recalculado sobre los 114 UPC de 12 dígitos únicos: solo `600133890832` falla.
+- `pnpm import --help` devuelve el comando nativo de pnpm, lo que confirma el conflicto de nombres con un script `import`.
