@@ -1,0 +1,16 @@
+# dependencies
+node_modules/
+
+# builds
+dist/
+.next/
+out/
+build/
+*.tsbuildinfo
+
+# test output
+coverage/
+
+# misc
+.DS_Store
+*.log
