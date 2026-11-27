@@ -1,0 +1,74 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  admin
+  manager
+}
+
+enum ImportStatus {
+  loaded
+  rejected
+  duplicate
+}
+
+model Category {
+  code          String        @id @db.VarChar(16)
+  name          String        @db.VarChar(120)
+  subcategories Subcategory[]
+
+  @@map("categories")
+}
+
+model Subcategory {
+  code         String    @id @db.VarChar(16)
+  name         String    @db.VarChar(120)
+  categoryCode String    @map("category_code") @db.VarChar(16)
+  category     Category  @relation(fields: [categoryCode], references: [code], onDelete: Restrict, onUpdate: Cascade)
+  products     Product[]
+
+  @@index([categoryCode])
+  @@map("subcategories")
+}
+
+model Product {
+  id              Int         @id @default(autoincrement())
+  upcCode         String      @unique @map("upc_code") @db.Char(12)
+  upcDescription  String?     @map("upc_description")
+  subcategoryCode String      @map("subcategory_code") @db.VarChar(16)
+  subcategory     Subcategory @relation(fields: [subcategoryCode], references: [code], onDelete: Restrict, onUpdate: Cascade)
+  dateAdded       DateTime    @default(now()) @map("date_added") @db.Timestamptz(0)
+  updatedDate     DateTime    @default(now()) @map("updated_date") @db.Timestamptz(0)
+  addedBy         String      @map("added_by") @db.VarChar(120)
+  modifiedBy      String      @map("modified_by") @db.VarChar(120)
+
+  @@index([subcategoryCode])
+  @@map("products")
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  username     String   @unique @db.VarChar(120)
+  passwordHash String   @map("password_hash") @db.VarChar(100)
+  role         Role
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(0)
+
+  @@map("users")
+}
+
+model ImportRow {
+  id         Int          @id @default(autoincrement())
+  lineNumber Int          @unique @map("line_number")
+  raw        Json         @db.JsonB
+  status     ImportStatus
+  errors     Json?        @db.JsonB
+  createdAt  DateTime     @default(now()) @map("created_at") @db.Timestamptz(0)
+
+  @@map("import_rows")
+}
