@@ -17,7 +17,15 @@ const config: Config = {
   transform: {
     '^.+\\.(t|j)s$': 'ts-jest',
   },
-  moduleNameMapper: pathsToModuleNameMapper(paths, { prefix: '<rootDir>/' }),
+  // Prisma 7 emits ESM-style `./x.js` specifiers over `.ts` sources; ts-jest
+  // needs the `.js` stripped so it can resolve them.
+  moduleNameMapper: {
+    '^(\\.{1,2}/.*)\\.js$': '$1',
+    ...pathsToModuleNameMapper(paths, { prefix: '<rootDir>/' }),
+  },
+  // `pnpm test` is the unit gate and must not require a live database;
+  // the *.e2e-spec.ts files run through `pnpm test:e2e`.
+  testPathIgnorePatterns: ['/node_modules/', '\\.e2e-spec\\.ts$'],
   collectCoverageFrom: [
     'src/**/*.(t|j)s',
     'libs/**/*.(t|j)s',
