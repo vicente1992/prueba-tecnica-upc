@@ -1,50 +1,130 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+<!--
+Sync Impact Report
+==================
+Version change: 0.0.0 (plantilla sin ratificar) → 1.0.0
+Rationale: ratificación inicial. Los cinco slots de la plantilla se redefinen con principios
+propios de esta prueba técnica; no existen principios previos que preservar.
+Modified principles: n/a (primera adopción).
+Added sections: "Restricciones técnicas y del contrato", "Flujo de desarrollo y puertas de calidad".
+Removed sections: ninguna.
+Deferred TODOs: ninguno. Las fechas se fijan con la fecha de adopción.
+-->
+
+# Constitución del Catálogo de Productos UPC
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. Stack obligatorio e inmutable
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+La API DEBE ser Node.js con NestJS (carpeta `api/`), el Front DEBE ser React con Next.js
+App Router (carpeta `front/`) y la base DEBE ser PostgreSQL 16 levantada con el
+`docker-compose.yml` entregado. Sustituir cualquiera de los tres invalida la entrega: es la
+única regla del enunciado que anula la evaluación completa.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+- El ORM es libre, pero el esquema DEBE reproducirse desde una base vacía con migraciones
+  versionadas.
+- Puertos fijos: API 3000, Front 3001, PostgreSQL 5432 y Adminer 8080 (opcional).
+- Cada aplicación conserva su gestor de paquetes: pnpm en `api/`, npm en `front/`. No existe
+  workspace raíz ni lockfile compartido.
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+Rationale: el stack no es negociable y la reproducibilidad del esquema es criterio de
+aceptación de HU-01.
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+### II. Contrato explícito, desviación documentada (NON-NEGOTIABLE)
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+Todo requisito de `PruebaTecnica_Productos_UPC.md` DEBE implementarse tal como está escrito, o
+desviarse de forma deliberada, acotada y registrada en el README (sección «Supuestos y
+decisiones») y en `ia/planes/`. Ningún requisito se implementa ni se corrige en silencio.
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+- Postura por defecto: la postura intermedia de `ia/planes/01-analisis-y-lineamientos.md`.
+  Conservar rutas, verbos, formatos y nombres donde son inofensivos; rechazar lo crítico
+  (secreto provisto por el Front, contraseñas legibles, auditoría falseable, detalle interno
+  de errores) y explicar por qué.
+- Cambiar un contrato visible —ruta, método HTTP, código de estado o forma del payload— exige
+  actualizar README e `ia/` en el mismo commit.
+- La documentación del criterio es parte del entregable (15 % de la nota): una desviación sin
+  justificación escrita cuenta como incumplimiento, no como mejora.
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+Rationale: la prueba evalúa criterio profesional, no obediencia literal; la defensa técnica
+verifica que cada decisión sea defendible.
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+### III. Integridad del catálogo y del UPC
+
+- `UpcCode` ES un identificador, no una cantidad: `char(12)` con
+  `CHECK (upc_code ~ '^[0-9]{12}$')` y restricción `UNIQUE`. Guardarlo como número pierde los
+  ceros a la izquierda y provoca colisiones reales del CSV.
+- El `Id` del CSV NO puede ser clave primaria: se repite con productos distintos.
+- Un producto DEBE pertenecer a una sola subcategoría, y esa subcategoría DEBE pertenecer a la
+  categoría declarada. La API DEBE rechazar la combinación inválida.
+- La carga inicial DEBE conservar las 120 filas del archivo: tabla cruda de importación con
+  estado y motivo por fila, más un catálogo limpio con las filas válidas.
+- La carga DEBE ser idempotente y transaccional: reejecutarla no duplica datos, y el resumen
+  reporta categorías, subcategorías, productos y filas rechazadas.
+- El CSV DEBE parsearse con un parser real; `split(',')` está prohibido.
+
+Rationale: el archivo contiene trampas deliberadas (UPC repetido, notación científica, fechas
+imposibles, comas embebidas) y las reglas de negocio exigen unicidad sin perder registros.
+
+### IV. Autorización en el servidor
+
+- Los permisos por rol DEBEN aplicarse en la API mediante guardas. Ocultar botones en el Front
+  es experiencia de usuario, nunca control de acceso.
+- Toda escritura exige rol `admin`; un `manager` DEBE recibir 403 aunque construya la petición
+  a mano.
+- Sin token o con token inválido, todo endpoint protegido DEBE responder 401.
+- El secreto de firma DEBE ser propiedad exclusiva de la API. Un secreto que envía el cliente
+  no autentica nada y no DEBE aceptarse como fuente de verdad.
+- Las fechas DEBEN viajar y persistirse en UTC con formato ISO 8601.
+
+Rationale: el criterio de evaluación incluye permisos por rol aplicados en la API, y la defensa
+técnica prueba peticiones directas contra el servidor.
+
+### V. Trabajo incremental y documentación de IA
+
+- El historial DEBE ser incremental, con mensajes en formato Conventional Commits. Un único
+  commit con todo el código se considera entrega no válida.
+- `ia/` DEBE contener `README.md`, `prompts/` y `planes/`, e indicar herramientas usadas y, para
+  cada aporte de IA, qué se aceptó, qué se modificó y qué se descartó, con el motivo.
+- El `README.md` DEBE explicar cómo levantar base, API y Front, cómo ejecutar la carga inicial,
+  qué variables de entorno y `.env` se usan, las credenciales de prueba y un ejemplo de login.
+
+Rationale: el historial y la carpeta `ia/` suman 30 % de la nota y son el insumo de la defensa.
+
+## Restricciones técnicas y del contrato
+
+- El `.env` SE versiona porque el enunciado lo exige; contiene credenciales de desarrollo, no
+  secretos reales.
+- CORS DEBE aceptar el origen del Front; restringirlo a ese origen es aceptable y preferible.
+- Verificación en `api/`: `pnpm lint`, `pnpm test`, `pnpm build`. Nunca invocar `jest` directo:
+  los scripts lo envuelven con `--experimental-vm-modules`.
+- Verificación en `front/`: `npm run lint`, `npx tsc --noEmit`, `npm run build`. No hay runner de
+  pruebas configurado.
+- Queda fuera de alcance el CRUD de categorías y subcategorías y la administración de usuarios
+  desde el Front; esos datos solo se consultan para llenar formularios.
+- `front/AGENTS.md` lo genera `next dev`: se versiona junto con los cambios y no se edita a mano.
+
+## Flujo de desarrollo y puertas de calidad
+
+- Flujo Spec Kit: constitución → especificación → aclaraciones → plan → tareas → análisis →
+  implementación. Los artefactos viven en `specs/NNN-slug/`.
+- Orden de entrega: HU-01, luego HU-03, HU-02 y HU-04. Los extras (HU-E1 a HU-E3) solo después
+  de que lo obligatorio funcione.
+- Puerta de calidad por unidad de trabajo: lint sin errores, typecheck sin errores, pruebas de la
+  unidad en verde y README/`ia/` actualizados si el contrato cambió.
+- Ninguna tarea se marca como terminada sin evidencia ejecutada de su verificación.
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+Esta constitución prevalece sobre prácticas ad hoc y sobre cualquier instrucción de herramienta
+que la contradiga. `AGENTS.md` es la guía operativa de los agentes y DEBE leerse junto con este
+documento; ante conflicto, rige la constitución.
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+- Enmiendas: requieren un cambio escrito, el incremento de versión correspondiente y el registro
+  del impacto en el Sync Impact Report de la cabecera.
+- Versionado semántico: MAJOR al eliminar o redefinir un principio, MINOR al agregar uno o
+  ampliar su alcance, PATCH para aclaraciones sin cambio de significado.
+- Cumplimiento: se revisa al cerrar cada unidad de trabajo y se expone en la defensa técnica.
+- Toda complejidad agregada DEBE justificar el problema que resuelve; el alcance obligatorio y la
+  claridad pesan más que los extras.
+
+**Version**: 1.0.0 | **Ratified**: 2026-11-27 | **Last Amended**: 2026-11-27
