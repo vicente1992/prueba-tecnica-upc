@@ -15,5 +15,7 @@ coverage/
 .DS_Store
 *.log
 .env
+# Excepción deliberada: la prueba exige el .env de desarrollo de la API.
+!api/.env
 # Análisis privado de IA: vive solo en el equipo, nunca se versiona
 analisis-y-lineamientos.md

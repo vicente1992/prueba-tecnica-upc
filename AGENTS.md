@@ -19,7 +19,7 @@ Technical-test deliverable (full-stack UPC product catalog). Graded on working f
 | Zod via `StandardSchemaValidationPipe`, not `class-validator` | NestJS 12 path; see `api/AGENTS.md`. |
 | Initial load is the CLI **`pnpm run load`** — never a script named `import` | `pnpm import` is a builtin pnpm command that generates `pnpm-lock.yaml`, so an `import` script would be shadowed. |
 | Authorization is by **permission** (`products:write`), not by HTTP verb | The spec's `GET /products/:id/delete` would otherwise let a `manager` delete. Keep `DELETE /products/:id` as primary plus that GET route as documented compatibility, guarded by `Authorization: Bearer`. |
-| `.env` is **committed** with throwaway dev credentials (spec §10, constitution) | `.gitignore` currently ignores `.env`, so it is untracked: commit it with `git add -f .env` and document that the versioned `JWT_SECRET` protects nothing real. |
+| `.env` is **committed** with throwaway dev credentials (spec §10, constitution) | `api/.env` is tracked (both `.gitignore` files carry an explicit `!api/.env` exception) and `api/.env.example` is its template. The versioned `JWT_SECRET` protects nothing real — say so in the README. |
 | Delivery order: HU-01 → HU-03 → HU-02 → HU-04, extras last | Mandatory stories first; extras score only after they work. |
 | Gate per work unit | `pnpm lint` + `pnpm test` + `pnpm build` in `api/`; `npm run lint` + `npx tsc --noEmit` + `npm run build` in `front/`. |
 
