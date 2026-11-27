@@ -1,17 +1,16 @@
 # Prueba Técnica – Catálogo de Productos UPC
 
-Las instrucciones completas están en **`PruebaTecnica_Productos_UPC.pdf`**. Este README solo explica cómo levantar la base de datos.
+Aplicación full-stack para administrar el catálogo de productos identificados por código UPC: **NestJS** (API), **Next.js** (Front) y **PostgreSQL**.
 
-## Contenido del paquete
+Las historias de usuario y los criterios de evaluación están en **`PruebaTecnica_Productos_UPC.md`**.
 
-| Archivo | Descripción |
-|---|---|
-| `PruebaTecnica_Productos_UPC.pdf` | Instrucciones, historias de usuario y criterios de evaluación |
-| `data/productos.csv` | Datos para la carga inicial |
-| `docker-compose.yml` | PostgreSQL 16 listo para usar |
-| `.env.example` | Variables de entorno de referencia |
+## Requisitos
 
-## Levantar PostgreSQL
+- Node.js 22 LTS (el proyecto se probó con 22.23.2)
+- pnpm 10 para `api/`, npm para `front/`
+- Docker con Compose v2
+
+## 1. Base de datos (PostgreSQL 16)
 
 ```bash
 cp .env.example .env
@@ -43,4 +42,71 @@ Abre http://localhost:8080. Usa el sistema PostgreSQL, el servidor `db`, el usua
 docker compose down -v     # elimina el contenedor y los datos
 ```
 
-> Puedes copiar este `docker-compose.yml` a tu repositorio y extenderlo.
+## 2. API (NestJS + Prisma)
+
+```bash
+cd api
+pnpm install               # instala dependencias y genera el cliente Prisma
+pnpm run db:setup          # genera el cliente, aplica migraciones y siembra usuarios
+pnpm start:dev             # http://localhost:3000
+```
+
+Comandos disponibles:
+
+| Comando | Qué hace |
+|---|---|
+| `pnpm run db:generate` | Regenera el cliente Prisma en `src/generated/prisma` |
+| `pnpm run db:migrate` | Aplica las migraciones pendientes (`prisma migrate deploy`), idempotente |
+| `pnpm run db:seed` | Crea los usuarios de la prueba si no existen |
+| `pnpm run db:setup` | Los tres pasos anteriores en orden; el único comando necesario en un arranque limpio |
+| `pnpm run db:reset` | **Solo desarrollo**: borra el esquema y vuelve a aplicar migraciones. Pide confirmación |
+| `pnpm test` | Pruebas unitarias |
+| `pnpm test:e2e` | Pruebas de integración contra la base de Docker en marcha |
+| `pnpm lint` | oxlint con tipos |
+| `pnpm build` | Compila a `dist/` |
+
+El esquema se versiona con Prisma Migrate. La restricción `CHECK` del UPC y los triggers de auditoría no se expresan en `schema.prisma`, así que viven como SQL escrito a mano dentro de las migraciones (`api/prisma/migrations/`), y por eso el esquema es reproducible desde una base vacía con `pnpm run db:setup`.
+
+### Credenciales de prueba
+
+| Usuario | Contraseña | Rol |
+|---|---|---|
+| `admin@prueba.local` | `Admin123!` | `admin` (consulta, crea, edita y elimina) |
+| `manager@prueba.local` | `Manager123!` | `manager` (solo consulta) |
+
+Las contraseñas se guardan con **bcrypt** (costo 10) en `users.password_hash`. No hay contraseñas en texto plano en la base: la regla del enunciado de "leer la contraseña desde la base" se reemplaza por un reset administrativo, decisión documentada en **Supuestos y decisiones**.
+
+## 3. Front (Next.js)
+
+```bash
+cd front
+npm install
+npm run dev -- -p 3001     # el enunciado espera el Front en 3001
+```
+
+`next dev` sin `-p` toma el puerto 3000 y choca con la API.
+
+## Limitación conocida: Jest y los paquetes ESM de NestJS
+
+NestJS 12 publica sus paquetes como **ESM únicamente** (`"type": "module"`, sin build CommonJS). Jest 30 solo puede hacer `require()` de un paquete ESM desde **Node 24.9 o superior**; con Node 22 aborta con `Jest encountered an unexpected token`.
+
+Consecuencia práctica en este repositorio:
+
+- Las pruebas unitarias cubren lógica que no importa el framework (por ejemplo el seed de usuarios y, más adelante, las reglas de productos y la verificación de permisos escritas como funciones puras).
+- La prueba e2e de este entregable valida las restricciones **en PostgreSQL real**, sin cargar NestJS.
+- Las pruebas HTTP con `@nestjs/testing` quedan pendientes de una decisión de toolchain: actualizar el runner a Node 24.9+, migrar `api/` a ESM completo, o usar Vitest para esos casos. Está anotado en `specs/001-database-setup/tasks.md` y en `ia/README.md`.
+
+## Supuestos y decisiones
+
+Cada desviación deliberada respecto del enunciado, con su motivo. El detalle técnico está en `ia/README.md`.
+
+1. **El `JWT_SECRET` no lo envía el Front.** El enunciado pide que el Front mande `X-Jwt-Secret` en cada request; eso permitiría a cualquiera firmar un token con rol `admin`. El secreto vive en la API y el header se ignora si llega.
+2. **Contraseñas con bcrypt, no en texto plano.** "Soporte lee la contraseña desde la base" se reemplaza por un reset administrativo. Se documenta porque es un requisito explícito que no se cumple al pie de la letra.
+3. **Token con expiración.** El enunciado pide un token que no expire; se usa `JWT_EXPIRES_IN` (8 h por defecto) para limitar el daño de una filtración.
+4. **UPC como `CHAR(12)`.** La nota de HU-01 sugiere guardarlo como número; eso borra el cero inicial de `010433218194` y lo hace colisionar con `10433218194`. Se usa texto de 12 dígitos con `CHECK (upc_code ~ '^[0-9]{12}$')` y `UNIQUE`.
+5. **El borrado principal es `DELETE /products/:id`.** Se mantiene `GET /products/:id/delete` como ruta de compatibilidad que exige `Authorization: Bearer`, porque el token en el body de un GET es inejecutable.
+6. **Autorización por permiso, no por verbo HTTP.** Si el rol se aplicara por método, un `manager` podría borrar usando el GET de borrado.
+7. **Las fechas de auditoría son de la base.** `date_added` y `updated_date` los asigna PostgreSQL (defaults + triggers) e ignoran lo que envíe el cliente. Es una desviación del criterio 7 de HU-02, que pide aceptar esas fechas del formulario; se prioriza que la auditoría temporal no dependa de lo que declare el cliente.
+8. **La carga inicial será un comando (`pnpm run load`), no `POST /load`.** Evita un endpoint sin autenticación. No se llama `import` porque `pnpm import` es un comando nativo de pnpm.
+9. **El `.env` se versiona con credenciales descartables.** El enunciado lo exige para que el evaluador levante el proyecto sin configurar nada; el `JWT_SECRET` versionado no protege nada real y debe rotarse fuera de la prueba.
+10. **`products` no guarda `category_code`.** La categoría se deriva de la subcategoría, así que un producto no puede quedar en una categoría contradictoria.

@@ -49,7 +49,7 @@ El análisis detallado del enunciado y del CSV es un documento de trabajo intern
 | "Validar el dígito de control del UPC-A" (opcional) | De 114 UPC de 12 dígitos únicos, solo `600133890832` no lo cumple. Aplicarlo como regla dura eliminaría una fila legítima | Queda como **advertencia**, nunca como rechazo |
 | "Validación con `class-validator`" | El `AGENTS.md` de `api/` documenta que NestJS 12 usa `StandardSchemaValidationPipe` con Zod/Valibot; `class-validator` sigue funcionando pero por otra vía | Se eligió Zod + `StandardSchemaValidationPipe` para no mezclar dos mecanismos |
 | "Prisma (más rápido) o TypeORM", con TypeORM como recomendación final | El autor del proyecto definió **Prisma** como ORM oficial; la recomendación de la IA se descarta por decisión humana | Prisma con `migrate dev` / `migrate deploy`, `upcCode` como `String @db.Char(12)` y el `CHECK` agregado a mano en la migración, `prisma generate` en `postinstall` |
-| "El servidor llena `now()` y el usuario del JWT" en los campos de auditoría | Choca de frente con el criterio 7 de HU-02, que es obligatorio y pide que el formulario envíe esas cuatro fechas y queden registradas | Se aceptan y validan del cliente, con `modifiedBy` cayendo al usuario del JWT cuando falta, y se documenta el riesgo de falseo |
+| "El servidor llena `now()` y el usuario del JWT" en los campos de auditoría | Choca de frente con el criterio 7 de HU-02, que es obligatorio y pide que el formulario envíe esas cuatro fechas y queden registradas | Las **fechas** las asigna la base (default en el alta y trigger en cada actualización), por decisión del autor; `addedBy`/`modifiedBy` se aceptan del cliente y caen al usuario del JWT cuando faltan. La desviación del criterio 7 queda documentada en el README |
 | Plan de commits en inglés con `chore: scaffold api and web projects` | Ese commit ya existía (`5edba05`) y el enunciado da los ejemplos en español | Se reescribió la tabla de commits en español y con el estado real de cada uno |
 | "Guard por rol `@Roles('admin')`" | Aplicado por verbo HTTP, un manager podría borrar usando `GET /products/:id/delete`, que el propio enunciado define como GET | La autorización pasó a ser por **permiso** (`products:write`), verificado en el handler |
 | "`DELETE /products/:id`" sin más | El enunciado puede probarse con la ruta literal, y el criterio de funcionalidad pesa 30 % | Se mantiene `DELETE` como principal y se agrega `GET /products/:id/delete` como compatibilidad, exigiendo `Authorization: Bearer` |
@@ -75,3 +75,24 @@ Comandos y hallazgos que respaldan los números del plan (120 filas, 9 rechazada
 - Validación de fechas: `2026-02-30` (Id 115) no existe en el calendario; `15/03/2026 10:00` (Id 116) no es ISO 8601.
 - Dígito de control UPC-A recalculado sobre los 114 UPC de 12 dígitos únicos: solo `600133890832` falla.
 - `pnpm import --help` devuelve el comando nativo de pnpm, lo que confirma el conflicto de nombres con un script `import`.
+
+## Decisiones de la feature `001-database-setup`
+
+| Decisión | Motivo | Alternativa descartada |
+|---|---|---|
+| **Prisma 7** con `prisma migrate` | Decisión del autor del proyecto; migraciones versionadas dan el "esquema reproducible" que pide el Definition of Done de HU-01 | `db push` (no deja historial) |
+| **`upc_code` como `CHAR(12)` con `CHECK` escrito a mano en la migración** | Prisma no expresa `CHECK`; el `CHECK` es lo que impide que entre un UPC de 11 dígitos o con letras por fuera de la API | Entero (pierde el cero inicial y colisiona), `String` sin `CHECK` |
+| **`bcryptjs` costo 10** | bcrypt en JavaScript puro: no requiere compilador nativo en la máquina del evaluador | `argon2`/`bcrypt` nativos, texto plano |
+| **`timestamptz(0)`** | UTC en la base, segundos como resolución: suficiente para auditoría y evita milisegundos inventados | `timestamp` sin zona (ambiguo) |
+| **Fechas de auditoría propiedad de la base** (defaults + triggers de `INSERT` y `UPDATE`) | El autor lo pidió explícitamente: la auditoría temporal no puede depender de lo que declare el cliente. Es una desviación del criterio 7 de HU-02 y queda en el README | Defaults solos (el cliente podía fijar la fecha al crear) |
+| **Seed idempotente con `upsert` y `update: {}`** | Reejecutar la carga no debe resetear una contraseña ya definida | `deleteMany` + `create` (destruye cuentas reales) |
+| **Un solo `PrismaService` global** | Cada `PrismaClient` abre su propio pool; varias instancias agotan conexiones | Un cliente por servicio |
+| **Migraciones separadas en vez de editar la generada** | `prisma migrate reset` está bloqueado para agentes de IA; agregar una migración nueva es equivalente y deja el historial auditable | Reescribir `init` a mano (historial inconsistente) |
+
+### Limitación de toolchain registrada
+
+NestJS 12 publica sus paquetes como ESM exclusivamente y **Jest 30 solo acepta `require()` de ESM desde Node 24.9+**; con Node 22 las pruebas que importan `@nestjs/common` o `@nestjs/testing` no arrancan. Por eso:
+
+- las pruebas unitarias cubren lógica sin framework (seed de usuarios, y a futuro las reglas de productos y permisos como funciones puras);
+- la prueba e2e valida las restricciones contra PostgreSQL real, sin cargar NestJS;
+- las pruebas HTTP con `@nestjs/testing` quedan como decisión pendiente (Node 24.9+, migrar `api/` a ESM completo, o Vitest). Está anotado en el README y en `specs/001-database-setup/tasks.md`.
