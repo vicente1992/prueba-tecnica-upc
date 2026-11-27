@@ -18,5 +18,3 @@ ia/analisis-y-lineamientos.md
 .DS_Store
 *.log
 .env
-# Excepción deliberada: la prueba exige el .env de desarrollo de la API.
-!api/.env 

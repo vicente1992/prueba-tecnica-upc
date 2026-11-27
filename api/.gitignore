@@ -39,10 +39,7 @@ lerna-debug.log*
 !.vscode/extensions.json
 
 # dotenv environment variable files
-# El enunciado exige versionar el .env de desarrollo de la API para que el
-# evaluador levante el proyecto sin configurar nada. Es descartable.
 .env
-!.env
 .env.development.local
 .env.test.local
 .env.production.local
