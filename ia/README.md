@@ -96,3 +96,19 @@ NestJS 12 publica sus paquetes como ESM exclusivamente y **Jest 30 solo acepta `
 - las pruebas unitarias cubren lógica sin framework (seed de usuarios, y a futuro las reglas de productos y permisos como funciones puras);
 - la prueba e2e valida las restricciones contra PostgreSQL real, sin cargar NestJS;
 - las pruebas HTTP con `@nestjs/testing` quedan como decisión pendiente (Node 24.9+, migrar `api/` a ESM completo, o Vitest). Está anotado en el README y en `specs/001-database-setup/tasks.md`.
+
+## Decisiones de la feature `002-catalog-initial-load`
+
+| Decisión | Motivo | Alternativa descartada |
+|---|---|---|
+| **`csv-parse` con `relax_quotes: false`** | El archivo tiene comas entre comillas y comillas escapadas; un `split(',')` corre las columnas y pierde filas | `split(',')`, expresiones regulares |
+| **Rechazar por cantidad de columnas ≠ 9**, no por comas anidadas | La fila 118 no tiene una coma suelta: tiene un campo extra (` Pack 2`) que empuja el UPC real a la columna de categoría. Contar campos es el único diagnóstico estable | Buscar comas dentro de la descripción (no detecta este caso) |
+| **Dos niveles: `import_rows` crudo + catálogo limpio** | HU-01 pide no perder ninguna fila y a la vez exige obligatorios y UPC único. Registrar las 120 y catalogar las válidas cumple ambas sin corregir datos en silencio | Descartar filas inválidas (se pierden registros), corregirlas automáticamente (se inventa información) |
+| **Una transacción con `pg_advisory_xact_lock`** | Dos cargas simultáneas deben serializarse; un lock de proceso no protege contra otro proceso ni contra otro contenedor | Verificar antes de insertar (carrera entre el `select` y el `insert`) |
+| **Idempotencia por `line_number` en `import_rows`** | La línea es la identidad natural de la fila del archivo y sobrevive a cambios de contenido entre versiones del CSV | Borrar y reinsertar todo (pierde el historial de rechazos) |
+| **Duplicados de UPC: gana el `UpdatedDate` más reciente, empate por última línea** | Es la regla que un humano aplicaría con el archivo a la vista, y es determinista | Primera aparición (deja el registro viejo), error (bloquea la carga por datos del negocio) |
+| **El CLI no arranca Nest** | Evita el contenedor de DI y mantiene las pruebas unitarias lejos de `@nestjs/*`, que hoy no cargan en Jest sobre Node 22 | Un `Command` de Nest (arrastra la limitación de toolchain a cada prueba) |
+| **Fechas del archivo se validan pero no se aplican** | La base es dueña de `date_added` y `updated_date` (decisión del autor). El archivo se sigue validando para detectar fechas imposibles | Aceptar las fechas del archivo (contradice la decisión de auditoría) |
+| **La carga también siembra usuarios** | Un evaluador que corre `pnpm run load` sobre una base vacía ya puede iniciar sesión; reutiliza el mismo seed idempotente | Pedir dos comandos (`db:setup` + `load`) para tener cuentas |
+| **Pruebas e2e en serie (`maxWorkers: 1`)** | Comparten una sola base PostgreSQL; en paralelo, una suite que crea y borra catálogos de prueba rompe los conteos de otra | Base por suite (más infraestructura que la que el alcance justifica) |
+| **Sin endpoints HTTP en esta feature** | `GET /products` y `GET /categories` son de HU-02/HU-03 y necesitan las guardas; la capa de consultas queda lista y probada | Montar endpoints sin autenticación para "adelantar" (habría que rehacerlos) |

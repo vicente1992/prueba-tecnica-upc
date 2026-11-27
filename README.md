@@ -50,6 +50,7 @@ docker compose down -v     # elimina el contenedor y los datos
 cd api
 pnpm install               # instala dependencias y genera el cliente Prisma
 pnpm run db:setup          # genera el cliente, aplica migraciones y siembra usuarios
+pnpm run load              # carga data/productos.csv en el catálogo
 pnpm start:dev             # http://localhost:3000
 ```
 
@@ -62,12 +63,46 @@ Comandos disponibles:
 | `pnpm run db:seed` | Crea los usuarios de la prueba si no existen |
 | `pnpm run db:setup` | Los tres pasos anteriores en orden; el único comando necesario en un arranque limpio |
 | `pnpm run db:reset` | **Solo desarrollo**: borra el esquema y vuelve a aplicar migraciones. Pide confirmación |
+| `pnpm run load` | Ejecuta la carga inicial del catálogo desde `data/productos.csv` |
 | `pnpm test` | Pruebas unitarias |
 | `pnpm test:e2e` | Pruebas de integración contra la base de Docker en marcha |
 | `pnpm lint` | oxlint con tipos |
 | `pnpm build` | Compila a `dist/` |
 
 El esquema se versiona con Prisma Migrate. La restricción `CHECK` del UPC y los triggers de auditoría no se expresan en `schema.prisma`, así que viven como SQL escrito a mano dentro de las migraciones (`api/prisma/migrations/`), y por eso el esquema es reproducible desde una base vacía con `pnpm run db:setup`.
+
+### Carga inicial del catálogo
+
+```bash
+pnpm run load                        # carga ../data/productos.csv
+pnpm run load -- --file <ruta>       # otro archivo
+pnpm run load -- --json              # resumen legible por máquina
+```
+
+El archivo oficial se procesa en dos niveles: **las 120 filas entran a `import_rows`** con su número de línea y el motivo del rechazo, y **solo las válidas pasan al catálogo**. Nada se corrige en silencio; el archivo es la fuente del negocio y se conserva tal como vino.
+
+Resultado esperado sobre una base vacía:
+
+| Nivel | Total | Detalle |
+|---|---|---|
+| `import_rows` | 120 | 109 `loaded` · 9 `rejected` · 2 `duplicate` |
+| Catálogo | 5 categorías · 17 subcategorías · 109 productos | |
+
+Las nueve filas rechazadas y su causa:
+
+| Línea | Causa |
+|---|---|
+| 32, 39, 45 | `upc_invalido` (11 dígitos, `4.24E+11`, letra `O`) |
+| 81 | `subcategoria_no_pertenece` (BEB con LAC-LEC) |
+| 86, 91 | `categoria_requerida`, `subcategoria_requerida` |
+| 101, 106 | `fecha_invalida` (`2026-02-30`, `15/03/2026 10:00`) |
+| 116 | `estructura_invalida` (columna extra ` Pack 2`) |
+
+Los dos duplicados de UPC se resuelven por `UpdatedDate` más reciente y, en empate, por la última línea; el descartado queda registrado como `duplicate` con la línea ganadora.
+
+La carga es **idempotente**: una segunda ejecución reporta `0 creados` en categorías, subcategorías y productos, y reutiliza las filas de `import_rows` por `line_number`. Todo el trabajo ocurre en una transacción con un lock consultivo, así que dos ejecuciones simultáneas se serializan, y si algo falla el catálogo queda intacto.
+
+Se implementó como **comando de consola** y no como `POST /load`: el enunciado lo permite, evita un endpoint sin token que reescribe la base y deja la carga en un único paso documentado.
 
 ### Credenciales de prueba
 
@@ -112,3 +147,5 @@ Cada desviación deliberada respecto del enunciado, con su motivo. El detalle t�
 8. **La carga inicial será un comando (`pnpm run load`), no `POST /load`.** Evita un endpoint sin autenticación. No se llama `import` porque `pnpm import` es un comando nativo de pnpm.
 9. **El `.env` se versiona con credenciales descartables.** El enunciado lo exige para que el evaluador levante el proyecto sin configurar nada; el `JWT_SECRET` versionado no protege nada real y debe rotarse fuera de la prueba.
 10. **`products` no guarda `category_code`.** La categoría se deriva de la subcategoría, así que un producto no puede quedar en una categoría contradictoria.
+11. **"Cargar todas las filas tal como vienen" se cumple contabilizándolas, no insertándolas.** HU-01 pide no perder ningún registro; a la vez exige campos obligatorios y UPC único, que nueve filas del archivo incumplen. Se resuelve con dos niveles: las 120 filas quedan en `import_rows` con su motivo, y solo las 109 válidas entran al catálogo. Así no se pierde ni se inventa nada.
+
