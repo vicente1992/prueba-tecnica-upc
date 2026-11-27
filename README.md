@@ -44,6 +44,8 @@ docker compose down -v     # elimina el contenedor y los datos
 
 ## 2. API (NestJS + Prisma)
 
+`api/.env` está versionado a propósito: el enunciado pide que el proyecto se levante sin configurar nada. Trae credenciales de desarrollo descartables que coinciden con el `docker-compose.yml`; `api/.env.example` es su plantilla y el `JWT_SECRET` versionado no protege nada real.
+
 ```bash
 cd api
 pnpm install               # instala dependencias y genera el cliente Prisma
