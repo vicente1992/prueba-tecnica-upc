@@ -2,13 +2,6 @@ import 'dotenv/config';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '../../src/generated/prisma/client';
 
-/**
- * These tests hit a real PostgreSQL from docker-compose: the invariants they
- * assert are enforced by the database (CHECK, UNIQUE, FK, NOT NULL, trigger),
- * so mocking would prove nothing.
- *
- * Requires `pnpm run db:migrate` against the compose database.
- */
 describe('Restricciones del catálogo en PostgreSQL (e2e)', () => {
   const connectionString = process.env.DATABASE_URL;
   let prisma: PrismaClient;

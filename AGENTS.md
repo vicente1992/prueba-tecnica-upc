@@ -71,6 +71,11 @@ npm run build
 - Never invoke `jest` directly in `api/`: the scripts wrap it with `--experimental-vm-modules`, which this ESM setup needs.
 - DB URL: `postgresql://prueba:prueba123@localhost:5432/productos_upc`. Inside the container the CSV is at `/data/productos.csv` (read-only).
 
+## Code style
+
+- **No `/** … */` block comments in code.** No JSDoc headers over a file, a function or a type. Naming and structure carry the intent; an explanation that needs a paragraph belongs in `README.md` ("Supuestos y decisiones") or `ia/README.md`, not in the source.
+- A single-line `//` comment is allowed only when it prevents a real defect that the code cannot express by itself (a driver quirk, an order that must not change, a value that looks wrong but is right). If you cannot name the defect it prevents, delete the comment.
+
 ## Constraints that change your approach
 
 - **Deliverable shape is graded.** History must be incremental with Conventional Commit messages; a single squashed commit fails the history criterion. Front history must live in this same public repo.
