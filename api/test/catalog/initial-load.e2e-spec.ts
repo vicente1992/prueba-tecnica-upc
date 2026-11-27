@@ -6,7 +6,6 @@ import bcrypt from 'bcryptjs';
 import { loadCatalog } from '../../src/catalog/load/catalog-loader';
 import { PrismaClient, Role } from '../../src/generated/prisma/client';
 
-jest.setTimeout(120_000);
 
 const CSV_PATH = path.resolve(process.cwd(), '../data/productos.csv');
 const EXPECTED_REJECTED_LINES = [32, 39, 45, 81, 86, 91, 101, 106, 116];

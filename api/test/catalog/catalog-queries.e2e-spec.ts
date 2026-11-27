@@ -9,7 +9,6 @@ import {
 } from '../../src/catalog/queries/catalog-queries';
 import { PrismaClient } from '../../src/generated/prisma/client';
 
-jest.setTimeout(120_000);
 
 const CSV_PATH = path.resolve(process.cwd(), '../data/productos.csv');
 const ISO_UTC = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/;

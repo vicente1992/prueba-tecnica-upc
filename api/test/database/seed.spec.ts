@@ -9,8 +9,8 @@ type UpsertArgs = {
 };
 
 function createMockPrisma(existing: string[] = []) {
-  const upsert = jest.fn().mockResolvedValue({});
-  const findMany = jest
+  const upsert = vi.fn().mockResolvedValue({});
+  const findMany = vi
     .fn()
     .mockResolvedValue(existing.map((username) => ({ username })));
 
