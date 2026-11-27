@@ -8,6 +8,13 @@ Modified principles: n/a (primera adopción).
 Added sections: "Restricciones técnicas y del contrato", "Flujo de desarrollo y puertas de calidad".
 Removed sections: ninguna.
 Deferred TODOs: ninguno. Las fechas se fijan con la fecha de adopción.
+
+Enmienda 2026-11-27: 1.0.0 → 1.0.1 (PATCH)
+Rationale: el principio II remitía a `ia/planes/` como registro de las desviaciones. La carpeta se
+retiró del repositorio por decisión del autor (el análisis se conserva localmente, fuera de git),
+así que el registro queda en `ia/README.md` y en el README del proyecto.
+Modified principles: II (solo cambia el destino del registro; la regla y su alcance no cambian).
+Deferred TODOs: ninguno.
 -->
 
 # Constitución del Catálogo de Productos UPC
@@ -34,9 +41,9 @@ aceptación de HU-01.
 
 Todo requisito de `PruebaTecnica_Productos_UPC.md` DEBE implementarse tal como está escrito, o
 desviarse de forma deliberada, acotada y registrada en el README (sección «Supuestos y
-decisiones») y en `ia/planes/`. Ningún requisito se implementa ni se corrige en silencio.
+decisiones») y en `ia/README.md`. Ningún requisito se implementa ni se corrige en silencio.
 
-- Postura por defecto: la postura intermedia de `ia/planes/01-analisis-y-lineamientos.md`.
+- Postura por defecto: la postura intermedia documentada en `ia/README.md`.
   Conservar rutas, verbos, formatos y nombres donde son inofensivos; rechazar lo crítico
   (secreto provisto por el Front, contraseñas legibles, auditoría falseable, detalle interno
   de errores) y explicar por qué.
@@ -127,4 +134,4 @@ documento; ante conflicto, rige la constitución.
 - Toda complejidad agregada DEBE justificar el problema que resuelve; el alcance obligatorio y la
   claridad pesan más que los extras.
 
-**Version**: 1.0.0 | **Ratified**: 2026-11-27 | **Last Amended**: 2026-11-27
+**Version**: 1.0.1 | **Ratified**: 2026-11-27 | **Last Amended**: 2026-11-27

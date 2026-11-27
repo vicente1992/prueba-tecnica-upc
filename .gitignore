@@ -15,3 +15,5 @@ coverage/
 .DS_Store
 *.log
 .env
+# Análisis privado de IA: vive solo en el equipo, nunca se versiona
+analisis-y-lineamientos.md

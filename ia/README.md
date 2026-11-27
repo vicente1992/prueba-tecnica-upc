@@ -6,7 +6,7 @@ Este documento registra qué herramientas de IA se usaron, para qué, y qué se 
 
 | Herramienta | Modelo | Uso |
 |---|---|---|
-| Claude Code | Opus 5.5 | Análisis inicial del enunciado y del CSV; redacción de `ia/planes/01-analisis-y-lineamientos.md` (v1) |
+| Claude Code | Opus 5.5 | Análisis inicial del enunciado y del CSV; redacción del plan de trabajo (documento interno, fuera del repositorio) |
 | OpenCode | DeepSeek V4.1 Flash | Creación de `AGENTS.md`, configuración de Spec Kit, auditoría del plan contra el CSV real y el stack instalado, redacción de la documentación de `ia/` |
 | Spec Kit (`specify-cli` 1.4.5) | — | Flujo de especificación: constitución del proyecto y, a partir de ella, especificaciones por historia de usuario |
 
@@ -18,12 +18,13 @@ No se usó IA generativa para escribir código de la aplicación todavía: al 20
 ia/
   README.md      # este archivo: herramientas, criterio y qué se aceptó o descartó
   prompts/       # prompts utilizados, con el resultado y la decisión tomada
-  planes/        # planes y diseños generados por la IA
 ```
+
+El análisis detallado del enunciado y del CSV es un documento de trabajo interno: sustenta las decisiones de este README, pero no se versiona.
 
 ## Cómo se trabajó
 
-1. **Análisis antes de codificar.** La IA leyó el enunciado, el `docker-compose.yml`, el `README.md` y el CSV, y produjo un plan con las trampas detectadas. Ese plan está en `ia/planes/01-analisis-y-lineamientos.md`.
+1. **Análisis antes de codificar.** La IA leyó el enunciado, el `docker-compose.yml`, el `README.md` y el CSV, y produjo un plan con las trampas detectadas. Ese plan es un documento de trabajo interno y no forma parte de la entrega; lo que queda versionado es el criterio, en las tablas de aceptado, modificado y descartado de este README.
 2. **Verificación contra los datos.** Ninguna afirmación del plan se dio por buena: se parseó el CSV con un script propio (módulo `csv` de Python) y se contaron filas, duplicados, formatos y fechas. Lo que no coincidió se corrigió en el plan y quedó anotado abajo.
 3. **Verificación contra el stack.** Antes de fijar decisiones técnicas se leyó el `AGENTS.md` de `api/` que documenta NestJS 12 y se comprobó el comportamiento real de las herramientas (por ejemplo, que `pnpm import` es un comando nativo de pnpm).
 4. **Constitución antes de especificar.** Se ratificó `.specify/memory/constitution.md` con los principios del proyecto, para que las especificaciones posteriores no reinventen las decisiones de seguridad y de integridad de datos.
@@ -47,7 +48,7 @@ ia/
 | "Carga inicial con `npm run import`" | `api/` usa pnpm, no npm; y `pnpm import` es un comando nativo de pnpm (genera `pnpm-lock.yaml` desde otro lockfile), así que un script llamado `import` quedaría tapado | El script se llama `load` y se documenta como `pnpm run load` |
 | "Validar el dígito de control del UPC-A" (opcional) | De 114 UPC de 12 dígitos únicos, solo `600133890832` no lo cumple. Aplicarlo como regla dura eliminaría una fila legítima | Queda como **advertencia**, nunca como rechazo |
 | "Validación con `class-validator`" | El `AGENTS.md` de `api/` documenta que NestJS 12 usa `StandardSchemaValidationPipe` con Zod/Valibot; `class-validator` sigue funcionando pero por otra vía | Se eligió Zod + `StandardSchemaValidationPipe` para no mezclar dos mecanismos |
-| "Prisma (más rápido) o TypeORM" | Dejar el ORM abierto impide planificar las migraciones, que son un requisito del Definition of Done | Se eligió TypeORM: es primera parte en NestJS 12, no necesita generación de cliente y permite SQL crudo para el `CHECK` |
+| "Prisma (más rápido) o TypeORM", con TypeORM como recomendación final | El autor del proyecto definió **Prisma** como ORM oficial; la recomendación de la IA se descarta por decisión humana | Prisma con `migrate dev` / `migrate deploy`, `upcCode` como `String @db.Char(12)` y el `CHECK` agregado a mano en la migración, `prisma generate` en `postinstall` |
 | "El servidor llena `now()` y el usuario del JWT" en los campos de auditoría | Choca de frente con el criterio 7 de HU-02, que es obligatorio y pide que el formulario envíe esas cuatro fechas y queden registradas | Se aceptan y validan del cliente, con `modifiedBy` cayendo al usuario del JWT cuando falta, y se documenta el riesgo de falseo |
 | Plan de commits en inglés con `chore: scaffold api and web projects` | Ese commit ya existía (`5edba05`) y el enunciado da los ejemplos en español | Se reescribió la tabla de commits en español y con el estado real de cada uno |
 | "Guard por rol `@Roles('admin')`" | Aplicado por verbo HTTP, un manager podría borrar usando `GET /products/:id/delete`, que el propio enunciado define como GET | La autorización pasó a ser por **permiso** (`products:write`), verificado en el handler |

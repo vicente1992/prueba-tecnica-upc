@@ -26,3 +26,20 @@ Un archivo con la fuente de verdad (`PruebaTecnica_Productos_UPC.md`), el layout
 - **Aceptado:** la estructura y la mayoría de los hallazgos.
 - **Corregido:** dos afirmaciones sobre el dataset se reescribieron por precisión. La IA había escrito que el Id 2 aparecía dos veces sin aclarar que era un duplicado exacto, y describía la colisión del Id 102 con el Id 103 de forma ambigua.
 - **Descartado:** ningún contenido, pero se evitó copiar el `AGENTS.md` autogenerado de `front/`, que Next.js reescribe en cada arranque; en su lugar se lo referencia como archivo generado que no debe editarse a mano.
+
+## Actualización (v2) — 2026-11-27
+
+**Prompt:** el mismo de la v1, reejecutado sobre el repositorio ya inicializado.
+
+**Motivo:** el archivo había quedado desactualizado respecto del estado real (el repositorio raíz ya estaba inicializado y la constitución todavía no existía).
+
+### Resultado de la IA
+
+Se conservó la estructura y el contenido verificado de la v1 y se agregaron tres bloques: **Repo state**, **Binding decisions** (derivadas de `.specify/memory/constitution.md` y de `ia/README.md`) y **Skills**.
+
+### Decisión
+
+- **Aceptado:** la corrección del estado de git (repositorio raíz único, `main`, remoto, `api/` sin `.git` propio), las decisiones vinculantes (Prisma, Zod con `StandardSchemaValidationPipe`, el script `load` y no `import`, autorización por permiso, orden HU-01 → HU-03 → HU-02 → HU-04) y la nota de que `specs/` todavía no existe.
+- **Corregido:** se agregó la trampa de la fila 118 (rechazo por cantidad de columnas ≠ 9, no por comas) que la v1 solo mencionaba de pasada.
+- **Detectado, sin resolver:** el `.env` que el enunciado (§10) y la constitución exigen versionar sigue listado en `.gitignore`, así que hoy no está trackeado. Queda documentado como acción pendiente (`git add -f .env`) en lugar de cambiar el `.gitignore` por iniciativa propia.
+- **Descartado:** el número de versión de pnpm como dato fijo (depende de la máquina); se documenta solo el lockfile v9.

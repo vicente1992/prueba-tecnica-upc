@@ -2,11 +2,13 @@
 
 **Herramienta:** OpenCode (DeepSeek V4.1 Flash)
 **Fecha:** 2026-11-27
-**Archivos modificados:** `ia/planes/01-analisis-y-lineamientos.md` (v1 → v2), `ia/README.md`
+**Archivos modificados:** el plan de trabajo (v1 → v2, documento interno fuera del repositorio) y `ia/README.md`
 
 ## Prompt
 
 > revisa los documentos `ia/planes/01-analisis-y-lineamientos.md` y `PruebaTecnica_Productos_UPC.md`
+
+El plan de trabajo referenciado es el documento interno de análisis; no se versiona en este repositorio. Lo que queda como evidencia es este registro de la revisión y sus correcciones.
 
 ## Resultado de la IA
 
