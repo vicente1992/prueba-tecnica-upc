@@ -1,0 +1,139 @@
+import 'dotenv/config';
+import path from 'node:path';
+import { PrismaPg } from '@prisma/adapter-pg';
+import { loadCatalog } from '../../src/catalog/load/catalog-loader';
+import {
+  listCategories,
+  listProductsBySubcategory,
+  listSubcategories,
+} from '../../src/catalog/queries/catalog-queries';
+import { PrismaClient } from '../../src/generated/prisma/client';
+
+jest.setTimeout(120_000);
+
+const CSV_PATH = path.resolve(process.cwd(), '../data/productos.csv');
+const ISO_UTC = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/;
+
+const connectionString = process.env.DATABASE_URL as string;
+if (!connectionString) {
+  throw new Error('DATABASE_URL no está definida: revisá api/.env');
+}
+
+const prisma = new PrismaClient({
+  adapter: new PrismaPg({ connectionString }),
+});
+
+beforeAll(async () => {
+  await loadCatalog(prisma, CSV_PATH);
+});
+
+afterAll(async () => {
+  await prisma.$disconnect();
+});
+
+describe('consultas de navegación del catálogo', () => {
+  it('lista las 5 categorías ordenadas con su cantidad de subcategorías', async () => {
+    const categories = await listCategories(prisma);
+
+    expect(categories.map((category) => category.code)).toEqual([
+      'BEB',
+      'LAC',
+      'LIM',
+      'PAN',
+      'SNK',
+    ]);
+    expect(
+      categories.reduce((total, category) => total + category.subcategoryCount, 0),
+    ).toBe(17);
+    for (const category of categories) {
+      expect(category.name).toBe(category.code);
+      expect(category.subcategoryCount).toBeGreaterThan(0);
+    }
+  });
+
+  it('devuelve solo las subcategorías de la categoría pedida', async () => {
+    const subcategories = await listSubcategories(prisma, 'BEB');
+
+    expect(subcategories.length).toBeGreaterThan(0);
+    expect(subcategories.map((subcategory) => subcategory.code)).toEqual(
+      subcategories.map((subcategory) => subcategory.code).sort(),
+    );
+    for (const subcategory of subcategories) {
+      expect(subcategory.categoryCode).toBe('BEB');
+    }
+  });
+
+  it('normaliza el código de categoría recibido', async () => {
+    const upper = await listSubcategories(prisma, 'BEB');
+    const lower = await listSubcategories(prisma, '  beb ');
+
+    expect(lower).toEqual(upper);
+  });
+
+  it('devuelve arreglo vacío cuando la categoría no existe', async () => {
+    await expect(listSubcategories(prisma, 'NO-EXISTE')).resolves.toEqual([]);
+  });
+
+  it('devuelve los productos de una subcategoría con su categoría', async () => {
+    const products = await listProductsBySubcategory(prisma, 'BEB-JUG');
+
+    expect(products).toHaveLength(11);
+    for (const product of products) {
+      expect(product.upcCode).toHaveLength(12);
+      expect(typeof product.upcCode).toBe('string');
+      expect(product.subcategoryCode).toBe('BEB-JUG');
+      expect(product.categoryCode).toBe('BEB');
+      expect(product.dateAdded).toMatch(ISO_UTC);
+      expect(product.updatedDate).toMatch(ISO_UTC);
+      expect(product.addedBy.length).toBeGreaterThan(0);
+      expect(product.modifiedBy.length).toBeGreaterThan(0);
+      expect(
+        product.upcDescription === null ||
+          typeof product.upcDescription === 'string',
+      ).toBe(true);
+    }
+    expect(products.map((product) => product.upcCode)).toEqual(
+      products.map((product) => product.upcCode).sort(),
+    );
+  });
+
+  it('preserva el cero inicial del UPC al consultar', async () => {
+    const product = await prisma.product.findUnique({
+      where: { upcCode: '010433218194' },
+      select: { subcategoryCode: true },
+    });
+    expect(product).not.toBeNull();
+
+    const products = await listProductsBySubcategory(
+      prisma,
+      product!.subcategoryCode,
+    );
+    const leadingZero = products.find(
+      (candidate) => candidate.upcCode === '010433218194',
+    );
+
+    expect(leadingZero).toBeDefined();
+    expect(leadingZero!.upcCode).toHaveLength(12);
+  });
+
+  it('no deja productos huérfanos en la jerarquía', async () => {
+    const categories = await listCategories(prisma);
+
+    let counted = 0;
+    for (const category of categories) {
+      const subcategories = await listSubcategories(prisma, category.code);
+      expect(subcategories).toHaveLength(category.subcategoryCount);
+
+      for (const subcategory of subcategories) {
+        const products = await listProductsBySubcategory(prisma, subcategory.code);
+        for (const product of products) {
+          expect(product.categoryCode).toBe(category.code);
+        }
+        counted += products.length;
+      }
+    }
+
+    expect(counted).toBe(109);
+    expect(await prisma.product.count()).toBe(109);
+  });
+});
