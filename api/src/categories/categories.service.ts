@@ -1,23 +1,19 @@
 import { Injectable } from '@nestjs/common';
-import {
-  listCategories as listCategoryRows,
-  listSubcategories as listSubcategoryRows,
-} from '../catalog/queries/catalog-queries';
 import type {
   CategorySummary,
   SubcategorySummary,
 } from '../catalog/catalog-contract';
-import { PrismaService } from '../prisma/prisma.service';
+import { CategoriesRepository } from '../catalog/categories.repository';
 
 @Injectable()
 export class CategoriesService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly categories: CategoriesRepository) {}
 
   listCategories(): Promise<CategorySummary[]> {
-    return listCategoryRows(this.prisma);
+    return this.categories.listCategories();
   }
 
   listSubcategories(categoryCode: string): Promise<SubcategorySummary[]> {
-    return listSubcategoryRows(this.prisma, categoryCode);
+    return this.categories.listSubcategories(categoryCode);
   }
 }
