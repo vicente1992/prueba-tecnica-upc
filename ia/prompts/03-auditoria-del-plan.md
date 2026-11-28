@@ -8,7 +8,7 @@
 
 > revisa los documentos `ia/planes/01-analisis-y-lineamientos.md` y `PruebaTecnica_Productos_UPC.md`
 
-El plan de trabajo referenciado es el documento interno de análisis; no se versiona en este repositorio. Lo que queda como evidencia es este registro de la revisión y sus correcciones.
+El plan de trabajo referenciado es el documento interno de análisis; no se versiona en este repositorio. Lo que queda como evidencia es este registro de la revisión y sus correcciones. (La ruta citada en el pedido no corresponde a un archivo del repositorio: el documento de análisis es `ia/analisis-y-lineamientos.md` y está en `.gitignore`.)
 
 ## Resultado de la IA
 

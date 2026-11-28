@@ -6,8 +6,7 @@ Este documento registra qué herramientas de IA se usaron, para qué, y qué se 
 
 | Herramienta | Modelo | Uso |
 |---|---|---|
-| Claude Code | Opus 5.5 | Análisis inicial del enunciado y del CSV; redacción del plan de trabajo (`ia/analisis-y-lineamientos.md`, documento interno no versionado) |
-| OpenCode | DeepSeek V4.1 Flash | Creación de `AGENTS.md`, configuración de Spec Kit, auditoría del plan contra el CSV real y el stack instalado, redacción de la documentación de `ia/` |
+| OpenCode | DeepSeek V4.1 Flash | Creación de `AGENTS.md`, configuración de Spec Kit, auditoría del enunciado y del plan contra el CSV real y el stack instalado, redacción de la documentación de `ia/` |
 | Spec Kit (`specify-cli` 1.4.5) | — | Flujo de especificación: constitución del proyecto y, a partir de ella, especificaciones por historia de usuario |
 
 La IA también escribió código de la aplicación, siempre bajo decisiones del desarrollador registradas en este README y en `ia/prompts/`: el esquema y las migraciones de Prisma, la carga inicial del catálogo, la autenticación con JWT y la sesión del Front. Cada feature conserva su especificación en `ia/planes/specs/` y sus desviaciones en el README raíz.
@@ -55,12 +54,12 @@ El análisis detallado del enunciado y del CSV vive en `ia/analisis-y-lineamient
 | "Prisma (más rápido) o TypeORM", con TypeORM como recomendación final | El autor del proyecto definió **Prisma** como ORM oficial; la recomendación de la IA se descarta por decisión humana | Prisma con `migrate dev` / `migrate deploy`, `upcCode` como `String @db.Char(12)` y el `CHECK` agregado a mano en la migración, `prisma generate` en `postinstall` |
 | "El servidor llena `now()` y el usuario del JWT" en los campos de auditoría | Choca de frente con el criterio 7 de HU-02, que es obligatorio y pide que el formulario envíe esas cuatro fechas y queden registradas | Las **fechas** las asigna la base (default en el alta y trigger en cada actualización), por decisión del autor; `addedBy`/`modifiedBy` se aceptan del cliente y caen al usuario del JWT cuando faltan. La desviación del criterio 7 queda documentada en el README |
 | Plan de commits en inglés con `chore: scaffold api and web projects` | Ese commit ya existía (`5edba05`) y el enunciado da los ejemplos en español | Se reescribió la tabla de commits en español y con el estado real de cada uno |
-| "Guard por rol `@Roles('admin')`" | Aplicado por verbo HTTP, un manager podría borrar usando `GET /products/:id/delete`, que el propio enunciado define como GET | La autorización pasó a ser por **permiso** (`products:write`), verificado en el handler |
-| "`DELETE /products/:id`" sin más | El enunciado puede probarse con la ruta literal, y el criterio de funcionalidad pesa 30 % | Se mantiene `DELETE` como principal y se agrega `GET /products/:id/delete` como compatibilidad, exigiendo `Authorization: Bearer` |
+| "Guard por rol `@Roles('admin')`" | Aplicado por verbo HTTP, un manager podría borrar usando `GET /products/:id/delete`, que el propio enunciado define como GET | La autorización arranca en un guard global (`WriteAccessGuard`) que separa lectura de escritura por el método HTTP: el **manager solo accede a los endpoints `GET`** y **el `admin` accede a todos**. El decorador `@Roles(Role.admin)` se sumó después, por decisión del autor, como capa que **estrecha** una ruta concreta: el guard lee primero los roles declarados y, si no hay, aplica la regla del método, así que una ruta de escritura nueva sigue protegida aunque nadie la anote |
+| "`DELETE /products/:id`" sin más | El enunciado define el borrado como `GET /products/:id/delete`, así que se evaluó conservar esa ruta como compatibilidad exigiendo `Authorization: Bearer` | Se descartó: un enlace que borra se puede disparar desde cualquier página. El borrado es sólo `DELETE /products/:id` y `GET /products/:id/delete` responde `404`, como documenta la desviación 5 del README |
 
 ### Descartado
 
-- **`POST /auth/login` como única vía, eliminando `GET`.** Se prefiere `POST`, pero la ruta `GET` del enunciado se conserva como alias mientras el tiempo lo permita: es la única forma de no perder puntos si el evaluador prueba el contrato literal.
+- **`GET /auth/login` como alias de `POST`.** Se evaluó conservarlo mientras el tiempo lo permitiera, para no perder puntos si el evaluador prueba el contrato literal. Se descartó: el usuario y la contraseña viajarían en la URL, donde quedan en logs e historial. El login es sólo `POST /auth/login` y la ruta `GET` responde `404`, como documenta la desviación 14 del README.
 - **Enviar el `X-Jwt-Secret` desde el Front.** Descartado sin excepción: anula la autenticación completa. El header se ignora si llega.
 - **Contraseñas en texto plano para que "soporte las lea".** Descartado; se usa bcrypt y se documenta que soporte resetea.
 - **Aceptar el UPC de 11 dígitos rellenando con ceros.** Descartado: crearía una colisión con el Id 102.

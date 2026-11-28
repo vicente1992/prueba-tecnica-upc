@@ -25,6 +25,8 @@ La IA propuso distintas posturas para la autenticación de HU-03, algunas alinea
 | 7 | La autorización se decide por **método HTTP**: `GET` para ambos roles, cualquier otro método sólo para `admin`. | Permisos por acción (`products:read`/`products:write`) y mantener `GET /products/:id/delete`. | Un `GET` que borra es un enlace que cualquier página puede disparar contra un usuario autenticado. Sin esa ruta, el método es criterio suficiente y no hay declaración por ruta que se pueda olvidar. El borrado queda en `DELETE /products/:id`. |
 | 8 | El **rol se relee de la base** en cada petición. | Confiar en el `role` que trae la credencial. | Un cambio de rol o una cuenta borrada tienen efecto inmediato, sin esperar a que la credencial venza. |
 
+**Actualización (2026-11-27).** La decisión 7 sigue siendo la regla por defecto y sobre ella se agregó `@Roles(Role.admin)` en las cuatro rutas de escritura de productos, a pedido del autor. El guard lee primero los roles declarados y, si no hay, aplica la regla del método, así que una ruta de escritura nueva sigue protegida sin anotarla. Ver `09-decorador-de-roles.md`.
+
 ## Qué aceptó el desarrollador de la propuesta de la IA
 
 - Usar los paquetes de primera parte de NestJS 12 (`@nestjs/authentication` y `@nestjs/authorization`) en lugar de armar Passport a mano.

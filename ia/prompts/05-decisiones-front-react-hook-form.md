@@ -23,6 +23,7 @@ La primera versión del formulario de acceso se escribió a mano: un `useState` 
 | 5 | `ONLY_SPACES` se evalúa sobre el **valor original**, sin recortar. | Normalizar con `trim` y validar el resultado. | Una contraseña puede empezar o terminar con espacios legítimamente; lo que no puede es estar compuesta sólo por espacios. Recortar cambia el valor que el usuario escribió. |
 
 | 6 | La librería se usa **dentro de un custom hook** (`front/hooks/use-login-form.ts`); el componente sólo renderiza. | Dejar `useForm`, el envío y el foco dentro de `login-form.tsx`. | La regla de la decisión 2 se aplica al código, no sólo al documento: con la lógica adentro del componente, el login funciona pero el formulario de productos de HU-02 repite el patrón mezclado con el marcado. El hook devuelve datos y callbacks, nunca JSX. |
+
 ## Qué aceptó el desarrollador de la propuesta de la IA
 
 - Usar `register()`, `handleSubmit()` y `formState` en lugar de controlar los campos a mano.

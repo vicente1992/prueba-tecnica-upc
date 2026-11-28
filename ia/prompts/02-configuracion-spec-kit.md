@@ -20,3 +20,7 @@
 - **Descartado:** la extensión `e2e` del proyecto de referencia (Playwright MCP). Es específica de ese proyecto y este no tiene harness E2E.
 - **Descartado:** copiar la constitución del proyecto de referencia. Se redactó una propia a partir del enunciado y del plan de análisis.
 - **Corregido:** el `.git` vacío de `api/` no se borró, se movió a un respaldo temporal, para no destruir historial si existía.
+
+## Estado
+
+El flujo sigue vigente con un cambio posterior: las features nuevas se crean en `ia/planes/specs/`, porque los seis resolvers de `.specify/` se parchearon a esa ruta. Ver `08-planes-y-speckit.md`.

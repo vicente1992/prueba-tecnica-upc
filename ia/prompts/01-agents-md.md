@@ -6,7 +6,7 @@
 
 ## Prompt
 
-> Extracto de las instrucciones operativas del prompt utilizado:
+No se conservó el texto literal del pedido. Lo que sigue es el extracto de las instrucciones operativas que se dieron a la herramienta, que es lo que efectivamente recibió:
 >
 > Create or update `AGENTS.md` for this repository. The goal is a compact instruction file that helps future OpenCode sessions avoid mistakes and ramp up quickly.
 >
@@ -40,6 +40,7 @@ Se conservó la estructura y el contenido verificado de la v1 y se agregaron tre
 ### Decisión
 
 - **Aceptado:** la corrección del estado de git (repositorio raíz único, `main`, remoto, `api/` sin `.git` propio), las decisiones vinculantes (Prisma, Zod con `StandardSchemaValidationPipe`, el script `load` y no `import`, autorización por permiso, orden HU-01 → HU-03 → HU-02 → HU-04) y la nota de que `ia/planes/specs/` todavía no existe.
+  *(Superado el mismo día: la autorización quedó por método HTTP con `@Roles` encima — ver `09-decorador-de-roles.md` — y `ia/planes/specs/` existe con las features 001–006 — ver `08-planes-y-speckit.md`.)*
 - **Corregido:** se agregó la trampa de la fila 118 (rechazo por cantidad de columnas ≠ 9, no por comas) que la v1 solo mencionaba de pasada.
-- **Detectado, sin resolver:** el `.env` que el enunciado (§10) y la constitución exigen versionar sigue listado en `.gitignore`, así que hoy no está trackeado. Queda documentado como acción pendiente (`git add -f .env`) en lugar de cambiar el `.gitignore` por iniciativa propia.
+- **Detectado, decisión reservada al autor:** el `.env` que el enunciado (§10) y la constitución piden versionar sigue listado en `.gitignore` y hoy no está trackeado. Los tres archivos `.env` tienen los mismos valores que sus `.env.example`, así que versionarlos no expone credenciales; la decisión quedó en manos del autor y no se aplicó por iniciativa propia.
 - **Descartado:** el número de versión de pnpm como dato fijo (depende de la máquina); se documenta solo el lockfile v9.
