@@ -154,9 +154,17 @@ El Front ocupa el 3000; la API escucha en 3001 (`PORT` en `api/.env`). Cambiar e
 |---|---|
 | `/login` | Formulario con usuario y contraseña. Un error de credenciales muestra el mismo mensaje para usuario inexistente y contraseña incorrecta; un cuerpo inválido muestra el detalle del campo. |
 | `/panel` | Área privada: usuario, rol y la comprobación de que una petición autenticada al API responde. Sin credencial redirige a `/login`. |
+| `/products` | Catálogo de sólo lectura con UPC, descripción, categoría, subcategoría, fecha de alta y fecha de modificación, una fila por producto y un enlace al detalle. Sin credencial redirige a `/login?next=%2Fproducts`. |
+| `/products/:id` | Detalle con todos los campos del producto, incluidos los códigos de categoría y subcategoría y quién lo creó y modificó. Un identificador inexistente muestra `No encontramos ese producto.`, no un error del servidor. |
 | Cerrar sesión | Descarta la credencial con `router.replace`, así el botón de retroceso no vuelve al panel. El cierre se propaga a las demás pestañas abiertas. |
 
-Los permisos se ven en `/panel`: `admin` con las acciones de escritura habilitadas, `manager` con ellas deshabilitadas y la explicación de que el servidor respondería `403`. Es información de interfaz: la decisión la toma la API en cada petición. Las rutas reales de escritura llegan con HU-04.
+Los permisos se ven en `/panel`: `admin` con las acciones de escritura habilitadas, `manager` con ellas deshabilitadas y la explicación de que el servidor respondería `403`. Es información de interfaz: la decisión la toma la API en cada petición. Las rutas reales de escritura llegan con HU-02.
+
+### HU-04: criterio verificado y criterio diferido
+
+El catálogo de sólo lectura cumple los criterios 1, 2 y 3 de HU-04: la lista muestra las seis columnas pedidas, el detalle muestra toda la información y un `manager` no encuentra en pantalla ninguna opción de crear, editar ni eliminar.
+
+El criterio 4 —un `manager` que intenta escribir por la API recibe `403`— **ya está implementado y probado** desde la feature 003: la guarda global autoriza por método HTTP y la suite `api/test/auth/permissions.e2e-spec.ts` lo demuestra contra una ruta de sondeo. Sin embargo, hoy el API no expone rutas de escritura de productos: un `POST /products` de un `manager` responde `404`, no `403`, porque la ruta todavía no existe. En cuanto HU-02 registre esas rutas, la misma guarda las cubre sin cambios y el `403` pasa a ser observable. La decisión y su secuencia quedan registradas en `ia/README.md`.
 
 ## Pruebas: Vitest en lugar de Jest
 
