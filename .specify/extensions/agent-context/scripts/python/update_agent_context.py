@@ -174,7 +174,7 @@ def _resolve_plan_path(project_root: str) -> str:
 
     if not plan_path:
         root = Path(project_root).resolve()
-        specs = root / "specs"
+        specs = root / "ia" / "planes" / "specs"
 
         def _resolved_rel(p: Path) -> Path | None:
             # Resolve symlinks before checking containment: relative_to() is

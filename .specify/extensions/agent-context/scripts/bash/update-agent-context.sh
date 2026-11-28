@@ -312,7 +312,7 @@ import sys
 from pathlib import Path
 from stat import S_ISREG
 root = Path(sys.argv[1]).resolve()
-specs = root / "specs"
+specs = root / "ia" / "planes" / "specs"
 
 def _resolved_rel(p):
     # Resolve symlinks before checking containment: relative_to() is lexical
