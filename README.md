@@ -170,12 +170,12 @@ El Front ocupa el 3000; la API escucha en 3001 (`PORT` en `api/.env`). Cambiar e
 | Pantalla | Comportamiento |
 |---|---|
 | `/login` | Formulario con usuario y contraseña. Un error de credenciales muestra el mismo mensaje para usuario inexistente y contraseña incorrecta; un cuerpo inválido muestra el detalle del campo. |
-| `/panel` | Área privada: usuario, rol y la comprobación de que una petición autenticada al API responde. Sin credencial redirige a `/login`. |
+| `/` | Redirige a `/products`. Sin credencial, la guarda de esa pantalla lleva a `/login`. |
 | `/products` | Catálogo con UPC, descripción, categoría, subcategoría, fecha de alta y fecha de modificación, una fila por producto y un enlace al detalle. Un `admin` además crea desde un modal en la misma pantalla, edita en ese mismo modal y elimina con confirmación. Sin credencial redirige a `/login?next=%2Fproducts`. |
 | `/products/:id` | Detalle con todos los campos del producto, incluidos los códigos de categoría y subcategoría y quién lo creó y modificó. Un identificador inexistente muestra `No encontramos ese producto.`, no un error del servidor. |
-| Cerrar sesión | Descarta la credencial con `router.replace`, así el botón de retroceso no vuelve al panel. El cierre se propaga a las demás pestañas abiertas. |
+| Encabezado | Visible en todas las pantallas con sesión: enlace al catálogo, usuario, rol y **Cerrar sesión**. Descarta la credencial con `router.replace` y el cierre se propaga a las demás pestañas abiertas. |
 
-Los permisos se ven en `/panel`: `admin` con las acciones de escritura habilitadas, `manager` con ellas deshabilitadas y la explicación de que el servidor respondería `403`. Es información de interfaz: la decisión la toma la API en cada petición. En `/products`, un `manager` no ve ni el botón de alta ni los controles de cada fila; las escrituras le responden `403`.
+El rol se muestra en el encabezado y es informativo: los permisos los decide la API en cada petición. En `/products`, un `manager` no ve ni el botón de alta ni los controles de cada fila; las escrituras le responden `403`.
 
 ### HU-02 y HU-04: escritura real y criterio verificado
 
