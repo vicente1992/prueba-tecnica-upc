@@ -5,7 +5,7 @@ description: "Task list for feature 005-product-catalog-query"
 
 # Tasks: Consulta del catálogo de productos
 
-**Input**: Design documents from `/specs/005-product-catalog-query/`
+**Input**: Design documents from `/ia/planes/specs/005-product-catalog-query/`
 
 **Prerequisites**: plan.md, spec.md, research.md, data-model.md, contracts/
 
@@ -112,10 +112,10 @@ Repositorio único con dos aplicaciones: `api/` (NestJS 12, puerto 3001) y `fron
 
 ### Implementation for User Story 3
 
-- [X] T026 [US3] Revisar `front/components/products-table.tsx`, `front/components/product-detail.tsx` y ambas páginas, y confirmar por inspección que no existe ningún control de escritura ni llamada a un método distinto de `GET`; registrar la evidencia en `specs/005-product-catalog-query/tasks.md`
+- [X] T026 [US3] Revisar `front/components/products-table.tsx`, `front/components/product-detail.tsx` y ambas páginas, y confirmar por inspección que no existe ningún control de escritura ni llamada a un método distinto de `GET`; registrar la evidencia en `ia/planes/specs/005-product-catalog-query/tasks.md`
 - [X] T027 [US3] Correr `pnpm test:e2e -- auth/permissions` en `api/` sobre `api/test/auth/permissions.e2e-spec.ts` y confirmar que la guarda por método sigue en verde para `admin` (`200` en ruta de sondeo), `manager` (`403 FORBIDDEN`) y sin sesión (`401`), sin modificar la guarda
-- [X] T028 [US3] Documentar la salvedad del criterio 4 en `specs/005-product-catalog-query/contracts/products-api.md` §Rutas fuera de esta feature (ya redactada) y replicarla en `README.md` e `ia/README.md`
-- [ ] T029 [US3] Correr los escenarios D, E, F y G de `quickstart.md` en el navegador y registrar el resultado observado en `specs/005-product-catalog-query/tasks.md`
+- [X] T028 [US3] Documentar la salvedad del criterio 4 en `ia/planes/specs/005-product-catalog-query/contracts/products-api.md` §Rutas fuera de esta feature (ya redactada) y replicarla en `README.md` e `ia/README.md`
+- [ ] T029 [US3] Correr los escenarios D, E, F y G de `quickstart.md` en el navegador y registrar el resultado observado en `ia/planes/specs/005-product-catalog-query/tasks.md`
 
 **Checkpoint**: la historia queda demostrada en la interfaz, en la API y en la documentación.
 

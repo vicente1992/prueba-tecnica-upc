@@ -2,7 +2,7 @@
 
 **Branch**: `004-front-session` | **Date**: 2026-11-27 | **Spec**: [spec.md](./spec.md)
 
-**Input**: Feature specification from `specs/004-front-session/spec.md`
+**Input**: Feature specification from `ia/planes/specs/004-front-session/spec.md`
 
 ## Summary
 
@@ -49,7 +49,7 @@ Sin violaciones: `Complexity Tracking` no aplica.
 ### Documentation (this feature)
 
 ```text
-specs/004-front-session/
+ia/planes/specs/004-front-session/
 ├── spec.md
 ├── plan.md
 ├── research.md

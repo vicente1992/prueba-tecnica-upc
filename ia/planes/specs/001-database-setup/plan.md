@@ -2,7 +2,7 @@
 
 **Branch**: `001-database-setup` | **Date**: 2026-11-27 | **Spec**: [spec.md](./spec.md)
 
-**Input**: Feature specification from `/specs/001-database-setup/spec.md`
+**Input**: Feature specification from `/ia/planes/specs/001-database-setup/spec.md`
 
 ## Summary
 
@@ -47,7 +47,7 @@ Crear el esquema persistente del catálogo en PostgreSQL 16 con Prisma: categor�
 ### Documentation (this feature)
 
 ```text
-specs/001-database-setup/
+ia/planes/specs/001-database-setup/
 ├── plan.md              # This file
 ├── research.md          # Phase 0 output
 ├── data-model.md        # Phase 1 output

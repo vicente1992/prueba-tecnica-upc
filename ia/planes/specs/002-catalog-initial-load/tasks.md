@@ -5,7 +5,7 @@ description: "Task list for feature implementation"
 
 # Tasks: Carga inicial del catálogo (HU-01)
 
-**Input**: Design documents from `/specs/002-catalog-initial-load/`
+**Input**: Design documents from `/ia/planes/specs/002-catalog-initial-load/`
 
 **Prerequisites**: plan.md, spec.md, research.md, data-model.md, contracts/load-cli.md, contracts/catalog-queries.md
 

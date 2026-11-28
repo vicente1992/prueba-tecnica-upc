@@ -1,6 +1,6 @@
 # Tasks: Configuración de la base de datos del catálogo
 
-**Input**: Design documents from `/specs/001-database-setup/`
+**Input**: Design documents from `/ia/planes/specs/001-database-setup/`
 
 **Prerequisites**: plan.md, spec.md, research.md, data-model.md, contracts/, quickstart.md
 

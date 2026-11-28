@@ -2,7 +2,7 @@
 
 **Branch**: `005-product-catalog-query` | **Date**: 2026-11-27 | **Spec**: [spec.md](./spec.md)
 
-**Input**: Feature specification from `specs/005-product-catalog-query/spec.md`
+**Input**: Feature specification from `ia/planes/specs/005-product-catalog-query/spec.md`
 
 ## Summary
 
@@ -49,7 +49,7 @@ Sin violaciones que justifiquen `Complexity Tracking`.
 ### Documentation (this feature)
 
 ```text
-specs/005-product-catalog-query/
+ia/planes/specs/005-product-catalog-query/
 ├── spec.md
 ├── plan.md
 ├── research.md

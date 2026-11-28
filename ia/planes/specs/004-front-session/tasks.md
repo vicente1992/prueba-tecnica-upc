@@ -5,7 +5,7 @@ description: "Task list for feature 004-front-session"
 
 # Tasks: Sesión de usuario en el Front
 
-**Input**: Design documents from `/specs/004-front-session/`
+**Input**: Design documents from `/ia/planes/specs/004-front-session/`
 
 **Prerequisites**: plan.md, spec.md, research.md, data-model.md, contracts/
 
@@ -113,7 +113,7 @@ Aplicación web con dos mitades ya separadas: la API vive en `api/`, el Front en
 - [X] T020 [P] Registrar en `ia/README.md` las decisiones de esta feature: guard en cliente porque el servidor no lee `localStorage`, un único módulo toca el almacenamiento, el 401 se maneja en el cliente HTTP, `?next=` validado y rol como ayuda visual
 - [X] T021 Ejecutar el gate estático en `front/`: `npm run lint`, `npx tsc --noEmit` y `npm run build`
 - [X] T022 Validar los 8 escenarios de `quickstart.md` con el API levantado y las dos cuentas — verificado a nivel HTTP: `/`, `/login` y `/panel` responden 200, el formulario renderiza y el preflight desde `http://localhost:3000` habilita `Content-Type` y `Authorization` sin anunciar `X-Jwt-Secret`; los flujos que dependen de `localStorage` (login, recarga, logout, propagación entre pestañas) requieren navegador y quedan como verificación manual.
-- [X] T023 Marcar las tareas de `specs/004-front-session/tasks.md` y proponer los mensajes de commit por unidad de trabajo, sin ejecutarlos
+- [X] T023 Marcar las tareas de `ia/planes/specs/004-front-session/tasks.md` y proponer los mensajes de commit por unidad de trabajo, sin ejecutarlos
 
 ---
 

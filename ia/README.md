@@ -10,7 +10,7 @@ Este documento registra qué herramientas de IA se usaron, para qué, y qué se 
 | OpenCode | DeepSeek V4.1 Flash | Creación de `AGENTS.md`, configuración de Spec Kit, auditoría del plan contra el CSV real y el stack instalado, redacción de la documentación de `ia/` |
 | Spec Kit (`specify-cli` 1.4.5) | — | Flujo de especificación: constitución del proyecto y, a partir de ella, especificaciones por historia de usuario |
 
-La IA también escribió código de la aplicación, siempre bajo decisiones del desarrollador registradas en este README y en `ia/prompts/`: el esquema y las migraciones de Prisma, la carga inicial del catálogo, la autenticación con JWT y la sesión del Front. Cada feature conserva su especificación en `specs/` y sus desviaciones en el README raíz.
+La IA también escribió código de la aplicación, siempre bajo decisiones del desarrollador registradas en este README y en `ia/prompts/`: el esquema y las migraciones de Prisma, la carga inicial del catálogo, la autenticación con JWT y la sesión del Front. Cada feature conserva su especificación en `ia/planes/specs/` y sus desviaciones en el README raíz.
 
 ## Estructura
 
@@ -18,7 +18,9 @@ La IA también escribió código de la aplicación, siempre bajo decisiones del 
 ia/
   README.md              # este archivo: herramientas, criterio y qué se aceptó o descartó
   prompts/               # prompts utilizados, con el resultado y la decisión tomada
-  plan-repositorios.md   # plan aprobado del refactor a repositorios inyectables
+  planes/                # planes aprobados y especificaciones de Spec Kit
+    plan-repositorios.md # plan aprobado del refactor a repositorios inyectables
+    specs/NNN-slug/      # spec, plan, tasks, contratos e investigación por feature
 ```
 
 El análisis detallado del enunciado y del CSV vive en `ia/analisis-y-lineamientos.md` como documento de trabajo interno: sustenta las decisiones de este README, pero no se versiona (está en `.gitignore`).
@@ -97,7 +99,7 @@ NestJS 12 publica sus paquetes como ESM exclusivamente y **Jest 30 solo acepta `
 
 - las pruebas unitarias cubren lógica sin framework (seed de usuarios, y a futuro las reglas de productos y permisos como funciones puras);
 - la prueba e2e valida las restricciones contra PostgreSQL real, sin cargar NestJS;
-- las pruebas HTTP con `@nestjs/testing` quedan como decisión pendiente (Node 24.9+, migrar `api/` a ESM completo, o Vitest). Está anotado en el README y en `specs/001-database-setup/tasks.md`.
+- las pruebas HTTP con `@nestjs/testing` quedan como decisión pendiente (Node 24.9+, migrar `api/` a ESM completo, o Vitest). Está anotado en el README y en `ia/planes/specs/001-database-setup/tasks.md`.
 
 ## Decisiones de la feature `002-catalog-initial-load`
 
@@ -163,7 +165,7 @@ La entrega del servidor no cubre las pantallas: la feature `004-front-session` l
 | Decisión | Motivo | Alternativa descartada |
 |---|---|---|
 | La capa de consultas sigue en `catalog/queries` y la superficie HTTP en `products/` *(ubicación reemplazada el 2026-11-27 por `ProductsRepository` y `CategoriesRepository`; el límite datos/HTTP es el mismo — ver `ia/prompts/07-repositorio-de-catalogo.md`)* | Las consultas ya estaban probadas desde la carga inicial; el módulo nuevo sólo compone controlador y servicio | Duplicar las consultas dentro de `products/`: dos versiones del mismo `select` que se desincronizan |
-| Respuesta cruda: arreglo en la lista y objeto en el detalle, sin sobre `{ data }` | Es lo que el contrato de `specs/005-product-catalog-query/contracts/products-api.md` documenta y lo que el Front valida campo por campo | Sobre uniforme: una capa más de desempaquetado sin información nueva |
+| Respuesta cruda: arreglo en la lista y objeto en el detalle, sin sobre `{ data }` | Es lo que el contrato de `ia/planes/specs/005-product-catalog-query/contracts/products-api.md` documenta y lo que el Front valida campo por campo | Sobre uniforme: una capa más de desempaquetado sin información nueva |
 | La lista incluye `id` aunque no sea una columna visible | Es la única forma estable de enlazar al detalle (`/products/:id`); el UPC es un dato del negocio y puede cambiar | Enlazar por `upcCode`: obliga a otra consulta y rompe el enlace si el UPC se corrige |
 | Orden por `id` ascendente | Refleja el orden de carga y no cambia cuando se edita un producto | Orden por UPC: agrupa por código, no por llegada, y mezcla categorías |
 | Un único `404 PRODUCT_NOT_FOUND` para id inexistente, no numérico, decimal, negativo o vacío | No hay motivo para que un cliente distinga entre esas causas; un 400 sólo para el formato le dice al consumidor que hubo un dato, no un producto ausente | `400` para formato y `404` para ausencia: dos contratos que el Front tendría que distinguir sin ganar nada |

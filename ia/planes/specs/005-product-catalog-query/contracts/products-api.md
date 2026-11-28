@@ -2,7 +2,7 @@
 
 **Feature**: `005-product-catalog-query` | **Date**: 2026-11-27
 
-Base: `http://localhost:3001`. Autenticación: `Authorization: Bearer <accessToken>` en ambas rutas. El contrato hereda de `specs/003-user-auth/contracts/authorization.md`: `GET` está permitido a `admin` y `manager`; sin credencial utilizable la respuesta es `401` con `INVALID_CREDENTIALS`.
+Base: `http://localhost:3001`. Autenticación: `Authorization: Bearer <accessToken>` en ambas rutas. El contrato hereda de `ia/planes/specs/003-user-auth/contracts/authorization.md`: `GET` está permitido a `admin` y `manager`; sin credencial utilizable la respuesta es `401` con `INVALID_CREDENTIALS`.
 
 ## `GET /products`
 

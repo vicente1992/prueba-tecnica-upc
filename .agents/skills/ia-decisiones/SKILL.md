@@ -35,7 +35,7 @@ Load when an AI-assisted decision changes the product, the contract, the tooling
 ## Execution Steps
 
 1. Read the `## Decisiones de la feature` section of `ia/README.md` for the active feature.
-2. If it does not exist, append the heading using the slug from `specs/NNN-slug/`.
+2. If it does not exist, append the heading using the slug from `ia/planes/specs/NNN-slug/`.
 3. Append one row: decision (bold the lever), motivo, alternative discarded.
 4. If the change alters the HTTP contract or deviates from the statement, add the numbered item in `README.md` "Supuestos y decisiones".
 5. If the decision came from a tooling prompt, create `ia/prompts/NN-slug.md` with the prompt, then accepted, modified and rejected with reasons.

@@ -1,6 +1,6 @@
 # Tasks: Autenticación y permisos por rol
 
-**Input**: Design documents from `specs/003-user-auth/`
+**Input**: Design documents from `ia/planes/specs/003-user-auth/`
 
 **Prerequisites**: plan.md, spec.md, research.md, data-model.md, contracts/
 
@@ -88,8 +88,8 @@ Monorepo con dos apps independientes. Todo el trabajo de esta feature ocurre en 
 - [X] T031 [P] Documentar en `README.md` el inicio de sesión con `curl`, las dos cuentas, la vigencia de 8 horas, `CORS_ORIGINS` y la relación entre los ítems 1, 3, 12 y 13 de "Supuestos y decisiones"
 - [X] T032 [P] Registrar en `ia/README.md` la tabla de decisiones de la feature: paquetes de primera parte, provider propio por el secreto de 19 bytes, hash señuelo, permiso y no verbo, lista blanca de CORS, migración a Vitest
 - [X] T033 Ejecutar la puerta de calidad en `api/`: `pnpm lint`, `pnpm test`, `pnpm test:e2e`, `pnpm build`
-- [X] T034 Validar los seis escenarios de `specs/003-user-auth/quickstart.md` con la API levantada y anotar los resultados observados
-- [X] T035 Marcar las tareas completadas en `specs/003-user-auth/tasks.md` y proponer los mensajes de commit por unidad de trabajo, sin ejecutarlos
+- [X] T034 Validar los seis escenarios de `ia/planes/specs/003-user-auth/quickstart.md` con la API levantada y anotar los resultados observados
+- [X] T035 Marcar las tareas completadas en `ia/planes/specs/003-user-auth/tasks.md` y proponer los mensajes de commit por unidad de trabajo, sin ejecutarlos
 
 ---
 

@@ -113,7 +113,7 @@ Rationale: el historial y la carpeta `ia/` suman 30 % de la nota y son el insumo
 ## Flujo de desarrollo y puertas de calidad
 
 - Flujo Spec Kit: constitución → especificación → aclaraciones → plan → tareas → análisis →
-  implementación. Los artefactos viven en `specs/NNN-slug/`.
+  implementación. Los artefactos viven en `ia/planes/specs/NNN-slug/`.
 - Orden de entrega: HU-01, luego HU-03, HU-02 y HU-04. Los extras (HU-E1 a HU-E3) solo después
   de que lo obligatorio funcione.
 - Puerta de calidad por unidad de trabajo: lint sin errores, typecheck sin errores, pruebas de la

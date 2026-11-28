@@ -1,6 +1,6 @@
 # Tasks: Gestión de productos (CRUD)
 
-**Input**: Design documents from `specs/006-product-crud/`
+**Input**: Design documents from `ia/planes/specs/006-product-crud/`
 
 **Prerequisites**: plan.md, spec.md, research.md, data-model.md, contracts/products-write-api.md, contracts/categories-api.md, quickstart.md
 

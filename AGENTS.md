@@ -9,7 +9,7 @@ Technical-test deliverable (full-stack UPC product catalog). Graded on working f
 - One git repo at the root, branch `main`, remote `git@github.com:vicente1992/prueba-tecnica-upc.git`, clean tree, Conventional Commits. `api/` has **no** nested `.git`; both apps are tracked here.
 - No root workspace: no root `package.json` and no CI. `api/` uses **pnpm** (`pnpm-lock.yaml`, lockfile v9); `front/` uses **npm**.
 - `api/` and `front/` are still the untouched `nest new` / `create-next-app` scaffolds (`app.controller.ts`, `app/page.tsx`).
-- `specs/` does not exist yet: Spec Kit has only run through the constitution.
+- `ia/planes/specs/` holds features 001–006. New features are written there because the resolver scripts under `.specify/` were patched to `ia/planes/specs` (the bash pair honors `SPECIFY_SPECS_DIR`); Spec Kit 1.4.5 has no upstream setting for the specs root.
 
 ## Binding decisions (do not re-litigate)
 
@@ -28,9 +28,9 @@ Technical-test deliverable (full-stack UPC product catalog). Graded on working f
 Installed with `specify-cli` 1.4.5, `opencode` integration, extensions `git` + `agent-context`. The CLI is **not on PATH**: run it as `uvx --from specify-cli specify …` (or `uv tool install specify-cli` once).
 
 - Workflow order: `/speckit.constitution` (done) → `/speckit.specify` (next) → `/speckit.clarify` (optional) → `/speckit.plan` → `/speckit.tasks` → `/speckit.analyze` (optional) → `/speckit.implement`. Commands live in `.opencode/commands/`.
-- Artifacts: `.specify/` holds templates, helpers, the constitution and `feature.json` (active-feature pointer). Each feature gets `specs/NNN-slug/{spec.md,plan.md,tasks.md}` plus `research.md`, `data-model.md`, `contracts/`, `quickstart.md` when the plan calls for them.
+- Artifacts: `.specify/` holds templates, helpers, the constitution and `feature.json` (active-feature pointer). Each feature gets `ia/planes/specs/NNN-slug/{spec.md,plan.md,tasks.md}` plus `research.md`, `data-model.md`, `contracts/`, `quickstart.md` when the plan calls for them.
 - The `git` extension creates the `NNN-slug` branch before `/speckit.specify` and offers auto-commits per phase; the `agent-context` extension maintains a `<!-- SPECKIT START -->` block in this file — never hand-edit inside the markers (there is none yet).
-- Spec Kit output does not replace the graded deliverables: `specs/` is the engineering plan, `PruebaTecnica_Productos_UPC.md` remains the business source of truth, and `ia/` must still record the AI decisions. This repo logs every tooling/AGENTS decision the same way (`ia/prompts/01-agents-md.md`, `02-configuracion-spec-kit.md`): prompt, what was accepted/modified/rejected, and why.
+- Spec Kit output does not replace the graded deliverables: `ia/planes/specs/` is the engineering plan, `PruebaTecnica_Productos_UPC.md` remains the business source of truth, and `ia/` must still record the AI decisions. This repo logs every tooling/AGENTS decision the same way (`ia/prompts/01-agents-md.md`, `02-configuracion-spec-kit.md`): prompt, what was accepted/modified/rejected, and why.
 - The extrapago `e2e` extension (Playwright MCP) was deliberately not installed — there is no E2E harness here.
 
 ## Layout

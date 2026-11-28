@@ -2,7 +2,7 @@
 
 **Branch**: `006-product-crud` | **Date**: 2026-11-27 | **Spec**: [spec.md](./spec.md)
 
-**Input**: Feature specification from `specs/006-product-crud/spec.md`
+**Input**: Feature specification from `ia/planes/specs/006-product-crud/spec.md`
 
 ## Summary
 
@@ -51,7 +51,7 @@ Sin violaciones que justifiquen `Complexity Tracking`.
 ### Documentation (this feature)
 
 ```text
-specs/006-product-crud/
+ia/planes/specs/006-product-crud/
 ├── spec.md
 ├── plan.md
 ├── research.md

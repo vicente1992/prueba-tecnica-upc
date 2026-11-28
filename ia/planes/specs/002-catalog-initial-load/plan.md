@@ -2,7 +2,7 @@
 
 **Branch**: `002-catalog-initial-load` | **Date**: 2026-11-27 | **Spec**: [spec.md](./spec.md)
 
-**Input**: Feature specification from `/specs/002-catalog-initial-load/spec.md`
+**Input**: Feature specification from `/ia/planes/specs/002-catalog-initial-load/spec.md`
 
 ## Summary
 
@@ -49,7 +49,7 @@ Sin violaciones. No se abre la sección de Complexity Tracking.
 ### Documentation (this feature)
 
 ```text
-specs/002-catalog-initial-load/
+ia/planes/specs/002-catalog-initial-load/
 ├── spec.md
 ├── plan.md          ← este archivo
 ├── research.md      ← decisiones técnicas (Fase 0)

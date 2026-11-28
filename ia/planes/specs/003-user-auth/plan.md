@@ -2,7 +2,7 @@
 
 **Branch**: `003-user-auth` | **Date**: 2026-11-27 | **Spec**: [spec.md](./spec.md)
 
-**Input**: Feature specification from `specs/003-user-auth/spec.md`
+**Input**: Feature specification from `ia/planes/specs/003-user-auth/spec.md`
 
 ## Summary
 
@@ -49,7 +49,7 @@ Sin violaciones que justificar: **Complexity Tracking vacío**.
 ### Documentation (this feature)
 
 ```text
-specs/003-user-auth/
+ia/planes/specs/003-user-auth/
 ├── spec.md
 ├── plan.md
 ├── research.md
