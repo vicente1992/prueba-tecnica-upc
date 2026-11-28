@@ -87,6 +87,20 @@ npm run build
 - **`unknown` at every external boundary.** Bodies and stored values are typed `unknown` and narrowed explicitly (`typeof accessToken !== 'string'`), never cast to a shape the server or the browser has not proven.
 - **Map status codes with a table, not a chain.** `classifyResponse` in `front/lib/api-errors.ts` builds `Record<number, () => ApiError>` and falls back through `??`, so the mapping reads as data; thunks are fine at one call per request, hoist them only if the function ever runs in a loop.
 
+## Data access
+
+- **One repository per aggregate or reference set, never per table.** `ProductsRepository` owns the product reads and writes, `CategoriesRepository` owns the seeded, read-only categories and subcategories, `UsersRepository` owns the user lookups. A repository per table produces two-method classes that call each other.
+- **The repository is the only class that injects `PrismaService`.** Services, controllers and authentication providers receive a repository instead; when `CategoriesService` stopped injecting Prisma, the boundary became visible in its constructor.
+- **`@Injectable()`, constructor injection, singleton, no mutable state.** A module provides and exports the repository (`CatalogModule`, `UsersModule`) and the feature module imports that module.
+- **Public signatures use domain types, never `Prisma.*`.** The mapping lives in `product-mapper.ts`; types and domain errors live in `<module>-contract.ts` (`catalog-contract.ts`, `users-contract.ts`).
+- **Never throw HTTP exceptions from a repository.** Throw the domain error (`ProductWriteError`) and translate it in the service (`WRITE_EXCEPTIONS` plus `translateWriteError`), so e2e specs and the CLI can use the repository without `@nestjs/common`.
+- **Reads return `null` when the row is absent; only writes throw not-found.**
+- **A write that needs more than one statement opens its own `$transaction`.** `updateProduct` checks existence, subcategory and UPC, updates and rereads inside one transaction; the service never transacts.
+- **A repository may read a table that another repository of the same context owns when the read supports an invariant of its own write** (`ProductsRepository` reads `subcategory` to validate the pair); it must never write that table, and a repository never injects another repository.
+- **No re-export block whose only job is to forward another file's types.** The `session.ts` re-export stays because it keeps consumers stable through a move; a type still has one home, and new consumers import it there.
+- **The constructor parameter must be a class.** `emitDecoratorMetadata` emits `Object` for a type alias or an interface, so `constructor(private readonly prisma: PrismaService)` resolves and `Pick<PrismaClient, …>` does not; a narrow port needs `@Inject(TOKEN)`.
+- **An e2e spec that builds a raw `PrismaClient` passes it as `prisma as unknown as PrismaService`, inline.** Two occurrences do not justify a helper.
+
 ## Constraints that change your approach
 
 - **Deliverable shape is graded.** History must be incremental with Conventional Commit messages; a single squashed commit fails the history criterion. Front history must live in this same public repo.
