@@ -132,7 +132,6 @@ export class ProductsRepository {
           upcCode: write.upcCode,
           upcDescription: write.upcDescription,
           subcategoryCode: write.subCategoryCode,
-          updatedDate: new Date(),
           modifiedBy: actor.username,
         },
       });
