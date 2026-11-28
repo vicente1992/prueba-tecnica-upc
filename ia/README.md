@@ -16,8 +16,9 @@ La IA también escribió código de la aplicación, siempre bajo decisiones del 
 
 ```
 ia/
-  README.md      # este archivo: herramientas, criterio y qué se aceptó o descartó
-  prompts/       # prompts utilizados, con el resultado y la decisión tomada
+  README.md              # este archivo: herramientas, criterio y qué se aceptó o descartó
+  prompts/               # prompts utilizados, con el resultado y la decisión tomada
+  plan-repositorios.md   # plan aprobado del refactor a repositorios inyectables
 ```
 
 El análisis detallado del enunciado y del CSV vive en `ia/analisis-y-lineamientos.md` como documento de trabajo interno: sustenta las decisiones de este README, pero no se versiona (está en `.gitignore`).
@@ -134,6 +135,7 @@ NestJS 12 publica sus paquetes como ESM exclusivamente y **Jest 30 solo acepta `
 | Filtro global que normaliza 401/403 | El guard devuelve `{message,error,statusCode}`; el contrato pide `{statusCode,message,errorCode}` | Reconstruir el cuerpo en cada controlador: repetitivo y fácil de olvidar |
 | Cuerpos de error en `common/error-bodies.ts` | Un solo lugar define el texto y el `errorCode` que exige el contrato; el filtro, el guard y el login los comparten | Repetir el literal en cada `throw`: tres copias que se desincronizan en cuanto cambia un mensaje |
 | Utilidades de autenticación en `auth/auth-utils.ts` | El hash señuelo y el rechazo genérico viven fuera del servicio, que queda sólo con la lógica de login | Dejarlos en `auth.service.ts`: el controlador importaba del servicio una excepción que no era suya |
+| `UsersRepository` con `findByUsername` y `findById` de selección acotada (2026-11-27) | El login necesita el hash para comparar, pero la verificación del token en cada petición no: `findById` selecciona sólo `{ id, username, role }` y deja de traer el hash a memoria | Mantener `PrismaService` en `AuthService` y en el provider: dos accesos a la misma tabla y el hash cargado en cada request autenticada |
 
 ### Alcance del Front en HU-03
 
@@ -158,7 +160,7 @@ La entrega del servidor no cubre las pantallas: la feature `004-front-session` l
 
 | Decisión | Motivo | Alternativa descartada |
 |---|---|---|
-| La capa de consultas sigue en `catalog/queries` y la superficie HTTP en `products/` | Las consultas ya estaban probadas desde la carga inicial; el módulo nuevo sólo compone controlador y servicio | Duplicar las consultas dentro de `products/`: dos versiones del mismo `select` que se desincronizan |
+| La capa de consultas sigue en `catalog/queries` y la superficie HTTP en `products/` *(ubicación reemplazada el 2026-11-27 por `ProductsRepository` y `CategoriesRepository`; el límite datos/HTTP es el mismo — ver `ia/prompts/07-repositorio-de-catalogo.md`)* | Las consultas ya estaban probadas desde la carga inicial; el módulo nuevo sólo compone controlador y servicio | Duplicar las consultas dentro de `products/`: dos versiones del mismo `select` que se desincronizan |
 | Respuesta cruda: arreglo en la lista y objeto en el detalle, sin sobre `{ data }` | Es lo que el contrato de `specs/005-product-catalog-query/contracts/products-api.md` documenta y lo que el Front valida campo por campo | Sobre uniforme: una capa más de desempaquetado sin información nueva |
 | La lista incluye `id` aunque no sea una columna visible | Es la única forma estable de enlazar al detalle (`/products/:id`); el UPC es un dato del negocio y puede cambiar | Enlazar por `upcCode`: obliga a otra consulta y rompe el enlace si el UPC se corrige |
 | Orden por `id` ascendente | Refleja el orden de carga y no cambia cuando se edita un producto | Orden por UPC: agrupa por código, no por llegada, y mezcla categorías |
@@ -176,7 +178,7 @@ La entrega del servidor no cubre las pantallas: la feature `004-front-session` l
 
 | Decisión | Motivo | Alternativa descartada |
 |---|---|---|
-| La escritura vive en `catalog/writes` y la superficie HTTP sigue en `products/` | Repite la división de la feature 005: la capa de datos se prueba sin HTTP y el controlador sólo traduce | Escribir Prisma dentro del servicio: la regla de pertenencia y el pre-chequeo de UPC quedan pegados al transporte |
+| La escritura vive en `catalog/writes` y la superficie HTTP sigue en `products/` *(reemplazada el 2026-11-27 por `ProductsRepository`; el límite es el mismo)* | Repite la división de la feature 005: la capa de datos se prueba sin HTTP y el controlador sólo traduce | Escribir Prisma dentro del servicio: la regla de pertenencia y el pre-chequeo de UPC quedan pegados al transporte |
 | El cuerpo usa `subCategoryCode` (nombre del enunciado) y la respuesta `subcategoryCode` (nombre de la feature 005) | Cambiar la respuesta rompía el contrato que el Front ya valida campo por campo; cambiar el cuerpo se alejaba del enunciado | Renombrar los dos lados: obliga a tocar el listado y el detalle ya entregados sin ganar nada |
 | Un solo `ProductWriteDto` para `POST`, `PUT` y `PATCH`, con `PUT` y `PATCH` equivalentes | `PUT` y `PATCH` reciben el mismo cuerpo completo; dos DTO distintos sugieren una semántica parcial que no existe | `PATCH` parcial: obliga a fusionar el producto actual antes de validar la combinación categoría/subcategoría |
 | UPC duplicado: pre-chequeo legible y, además, traducción de `P2002` a `409` | El pre-chequeo da un mensaje claro en el caso normal; el unique de la base sigue siendo la autoridad ante dos escrituras simultáneas | Confiar sólo en el pre-chequeo: dos requests concurrentes pasan las dos y una termina en `500` |
@@ -192,3 +194,7 @@ La entrega del servidor no cubre las pantallas: la feature `004-front-session` l
 | El Front agrega el código `conflict` para el `409` | Sin él, un UPC repetido se mostraba como "el servidor falló"; ahora el mensaje se ata al campo UPC | Reusar `validation`: pierde el mensaje específico del duplicado |
 | Tras crear, editar o borrar se vuelve a pedir `GET /products` | La lista siempre refleja el catálogo real sin lógica de actualización optimista que pueda mentir | Actualizar el estado local: dos fuentes de verdad para la misma fila |
 | No se agregó un runner de pruebas al Front | Sigue la decisión de la feature 004: gate estático (`lint`, `tsc`, `build`) y escenarios manuales del quickstart; los escenarios de navegador necesitan ojos humanos | Sumar Playwright: otra decisión de infraestructura, fuera de esta feature |
+| El acceso a datos pasa a repositorios inyectables: `ProductsRepository` y `CategoriesRepository`, exportados por `CatalogModule` (2026-11-27) | El corte es por agregado, no por tabla: `Product` tiene escritura y auditoría, `Category`/`Subcategory` son datos de referencia de sólo lectura. Los servicios dejan de inyectar `PrismaService`, así que el límite se ve en el constructor. Ver `ia/prompts/07-repositorio-de-catalogo.md` | Un único `CatalogRepository` para todo el catálogo: le daba a `CategoriesService` seis métodos de productos que nunca usa. Un repositorio por tabla: clases de dos métodos que se llaman entre sí |
+| El repositorio lanza errores de dominio y el servicio traduce a HTTP (2026-11-27) | Los e2e y el cargador usan el repositorio sin arrastrar `@nestjs/common`; la traducción queda en un solo lugar (`WRITE_EXCEPTIONS`) | Lanzar `NotFoundException`/`ConflictException` desde el repositorio: acopla la capa de datos al transporte |
+| `updateProduct` abre su propia `$transaction` (2026-11-27) | Cinco statements secuenciales —existencia, pertenencia, UPC, actualización y relectura— dejaban una ventana en la que dos ediciones concurrentes se intercalan | Transaccionar en el servicio: el repositorio dejaría de ser dueño de su unidad de trabajo |
+| La fecha de modificación la escribe la base, no el repositorio (2026-11-27) | El trigger `products_set_updated_date` ya la fuerza; el `new Date()` del repositorio era peso muerto y contradecía la propiedad de las fechas registrada en esta feature | Enviar `updatedDate` desde el repositorio: reloj de la aplicación conviviendo con el de la base |

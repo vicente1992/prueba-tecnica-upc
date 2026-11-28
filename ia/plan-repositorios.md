@@ -1,6 +1,6 @@
 # Plan — Repositorios inyectables en el acceso a datos
 
-**Estado:** aprobado por el autor y en ejecución (2026-11-27).
+**Estado:** ejecutado (2026-11-27).
 **Alcance:** `api/src/catalog`, `api/src/categories`, `api/src/products`, `api/src/auth`, `api/src/users`.
 **Contrato HTTP:** sin cambios. Mismas rutas, mismos cuerpos, mismos códigos. El Front no se modifica.
 
@@ -121,11 +121,12 @@ Cada commit compila y pasa el gate (`pnpm lint`, `pnpm test`, `pnpm build` en `a
 5  refactor(categories): inject categories repository
 6  refactor(auth): extract users repository
 7  fix(catalog): make product update atomic
-8  docs(ia): record repository decision and supersede 005/006 rows
-9  docs(agents): document repository convention
+8  fix(catalog): let the database own the updated date
+9  docs(ia): record repository decision and supersede 005/006 rows
+10 docs(agents): document repository convention
 ```
 
-Los commits `1` a `6` no cambian comportamiento: mismos `select`, mismo orden, mismas excepciones de dominio. El `7` sí lo cambia y por eso va separado, con su prueba.
+Los commits `1` a `6` no cambian comportamiento: mismos `select`, mismo orden, mismas excepciones de dominio. Los commits `7` y `8` sí lo cambian y por eso van separados, con sus pruebas.
 
 ## 7. Qué no se migra
 
@@ -139,10 +140,10 @@ Los commits `1` a `6` no cambian comportamiento: mismos `select`, mismo orden, m
 ## 8. Trampas del refactor
 
 1. `oxlint --type-aware` marca imports muertos en los controllers: hoy importan tipos desde `catalog/queries`.
-2. Los e2e construyen `new PrismaClient({ adapter })`, que no es asignable a `PrismaService`; el cast vive en un único lugar de `api/test/fixtures/`.
+2. Los e2e construyen `new PrismaClient({ adapter })`, que no es asignable a `PrismaService`; el cast `as unknown as PrismaService` va inline en cada spec porque son dos llamadas y un helper de una línea no agrega un nombre que valga la pena.
 3. `products-service.spec.ts` no puede seguir mockeando un módulo que deja de existir: pasa a un objeto fake tipado.
 4. `catalog-queries.e2e-spec.ts` y `product-writes.e2e-spec.ts` son la red que demuestra que el refactor no cambió comportamiento; se migran en el mismo commit que borra lo que importan.
-5. El arreglo de `updatedDate` y la transacción de `updateProduct` no entran en el refactor: van en `fix(catalog)` para que el refactor sea verificable como libre de cambios de comportamiento.
+5. La transacción de `updateProduct` y la fecha de modificación no entran en el refactor: van en dos commits `fix(catalog)` para que el refactor sea verificable como libre de cambios de comportamiento.
 
 ## 9. Registro en `ia/`
 
