@@ -1,4 +1,4 @@
-import { normalizeCode } from '../csv/normalize-row';
+import { normalizeCode } from '../catalog-code';
 import { findProductById } from '../queries/catalog-queries';
 import type { ProductDetail } from '../queries/catalog-queries';
 import {

@@ -1,3 +1,4 @@
+import { normalizeCode } from '../catalog-code';
 import type { RejectionCode, WarningCode } from '../load/load-summary';
 import { EXPECTED_HEADER } from './csv-columns';
 import { toRawObject } from './catalog-csv';
@@ -16,12 +17,6 @@ export type {
 const UPC_PATTERN = /^[0-9]{12}$/;
 const ISO_UTC_PATTERN = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})Z$/;
 const FALLBACK_AUDIT_USER = 'import';
-
-
-
-export function normalizeCode(value: string): string {
-  return value.trim().toUpperCase();
-}
 
 export function buildMemberships(rows: RawCsvRow[]): Map<string, string> {
   const memberships = new Map<string, string>();

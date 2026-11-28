@@ -1,11 +1,11 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { parseCatalogCsv } from '../../src/catalog/csv/catalog-csv';
+import { normalizeCode } from '../../src/catalog/catalog-code';
 import type { RawCsvRow } from '../../src/catalog/csv/csv-types';
 import {
   analyzeRow,
   buildMemberships,
-  normalizeCode,
   parseIsoUtc,
 } from '../../src/catalog/csv/normalize-row';
 

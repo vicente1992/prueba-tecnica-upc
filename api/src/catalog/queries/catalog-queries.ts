@@ -1,5 +1,5 @@
 import { toIsoUtc } from '../../common/iso-date';
-import { normalizeCode } from '../csv/normalize-row';
+import { normalizeCode } from '../catalog-code';
 import type {
   CatalogClient,
   CategorySummary,
