@@ -2,7 +2,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect } from 'react';
 import { readSession } from '@/lib/session';
 
-const DEFAULT_NEXT = '/panel';
+const DEFAULT_NEXT = '/products';
 
 function resolveNext(candidate: string | null): string {
   if (candidate && candidate.startsWith('/') && !candidate.startsWith('//')) {
