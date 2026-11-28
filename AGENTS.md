@@ -41,7 +41,7 @@ Installed with `specify-cli` 1.4.5, `opencode` integration, extensions `git` + `
 | `front/` | Next.js 16.4 App Router + React 19 + Tailwind 4, port **3000**. Login, session and panel implemented. |
 | `data/productos.csv` | 120 data rows; official business source for the initial load. |
 | `ia/` | Required deliverable (15% of grade): `README.md` + `prompts/`, plus `analisis-y-lineamientos.md` — the developer's private working analysis, kept in the folder but gitignored and never committed. |
-| `.agents/skills/` | 13 version-matched skills (`nestjs-*`, `next-*`) pinned by `skills-lock.json`. |
+| `.agents/skills/` | 13 version-matched vendor skills (`nestjs-*`, `next-*`) pinned by `skills-lock.json`, plus this repo's own `repo-gate` and `ia-decisiones`. |
 | `docker-compose.yml` | PostgreSQL 16 + optional Adminer (`--profile tools`). |
 
 ## Commands
@@ -68,7 +68,7 @@ npx tsc --noEmit                      # typecheck; no test runner configured
 npm run build
 ```
 
-- Never invoke `jest` directly in `api/`: the scripts wrap it with `--experimental-vm-modules`, which this ESM setup needs.
+- `api/` runs tests with Vitest, not Jest (`pnpm test` → `vitest run`). Do not add Jest: it could not load the `@nestjs/*` ESM packages on Node 22, which is why the repo moved (recorded in `ia/README.md`).
 - DB URL: `postgresql://prueba:prueba123@localhost:5432/productos_upc`. Inside the container the CSV is at `/data/productos.csv` (read-only).
 
 ## Code style
@@ -114,3 +114,5 @@ npm run build
 ## Skills
 
 Framework skills under `.agents/skills/` are pinned to the installed versions (NestJS 12, Next 16.4) and encode breaking changes your training data won't have. Load the matching `SKILL.md` before writing framework code: `nestjs-*` for `api/`, `next-*` for `front/`. Do not edit these skills; they are vendor copies tracked in `skills-lock.json`.
+
+Two skills are written for this repo and are not vendor copies: `repo-gate` (`.agents/skills/repo-gate/SKILL.md`) holds the per-unit gate and its traps; `ia-decisiones` (`.agents/skills/ia-decisiones/SKILL.md`) holds where and how a decision gets recorded in `ia/`.
