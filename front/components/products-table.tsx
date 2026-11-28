@@ -1,8 +1,10 @@
 import Link from 'next/link';
+import type { ReactNode } from 'react';
 import type { ProductListItem } from '@/lib/products-contract';
 
 type ProductsTableProps = {
   products: ProductListItem[];
+  renderActions?: (product: ProductListItem) => ReactNode;
 };
 
 const DATE_FORMAT = new Intl.DateTimeFormat('es', {
@@ -15,7 +17,7 @@ function formatDate(value: string): string {
   return Number.isNaN(date.getTime()) ? value : DATE_FORMAT.format(date);
 }
 
-export function ProductsTable({ products }: ProductsTableProps) {
+export function ProductsTable({ products, renderActions }: ProductsTableProps) {
   return (
     <div className="w-full overflow-x-auto">
       <table className="w-full border-collapse text-left text-sm">
@@ -28,7 +30,7 @@ export function ProductsTable({ products }: ProductsTableProps) {
             <th scope="col" className="py-2 pr-4 font-medium">Alta</th>
             <th scope="col" className="py-2 pr-4 font-medium">Modificación</th>
             <th scope="col" className="py-2 font-medium">
-              <span className="sr-only">Detalle</span>
+              <span className="sr-only">Acciones</span>
             </th>
           </tr>
         </thead>
@@ -49,12 +51,15 @@ export function ProductsTable({ products }: ProductsTableProps) {
               <td className="py-2 pr-4">{formatDate(product.dateAdded)}</td>
               <td className="py-2 pr-4">{formatDate(product.updatedDate)}</td>
               <td className="py-2">
-                <Link
-                  href={`/products/${product.id}`}
-                  className="underline underline-offset-2"
-                >
-                  Ver detalle
-                </Link>
+                <div className="flex items-center gap-4">
+                  <Link
+                    href={`/products/${product.id}`}
+                    className="underline underline-offset-2"
+                  >
+                    Ver detalle
+                  </Link>
+                  {renderActions ? renderActions(product) : null}
+                </div>
               </td>
             </tr>
           ))}

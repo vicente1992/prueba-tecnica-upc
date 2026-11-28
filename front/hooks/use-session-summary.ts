@@ -3,8 +3,6 @@ import { useEffect, useState } from 'react';
 import { authorizedFetch } from '@/lib/api-client';
 import { clearSession, type Session } from '@/lib/session';
 
-const WRITE_NOTICE = 'Las rutas de escritura llegan con HU-02; el permiso lo decidirá el servidor.';
-
 export function useSessionSummary(session: Session) {
   const router = useRouter();
   const [connection, setConnection] = useState('Comprobando la conexión con el API…');
@@ -42,9 +40,5 @@ export function useSessionSummary(session: Session) {
     router.replace('/login');
   }
 
-  function requestWriteAction(): void {
-    setNotice(WRITE_NOTICE);
-  }
-
-  return { connection, notice, canWrite: session.role === 'admin', logout, requestWriteAction };
+  return { connection, notice, canWrite: session.role === 'admin', logout };
 }

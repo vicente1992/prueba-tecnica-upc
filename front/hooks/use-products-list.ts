@@ -48,5 +48,9 @@ export function useProductsList() {
     setAttempt((current) => current + 1);
   }, []);
 
-  return { state, retry };
+  const reload = useCallback((): void => {
+    setAttempt((current) => current + 1);
+  }, []);
+
+  return { state, retry, reload };
 }

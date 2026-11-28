@@ -7,10 +7,8 @@ type SessionSummaryProps = {
   session: Session;
 };
 
-const WRITE_ACTIONS = ['Crear producto', 'Editar producto', 'Eliminar producto'];
-
 export function SessionSummary({ session }: SessionSummaryProps) {
-  const { connection, notice, canWrite, logout, requestWriteAction } = useSessionSummary(session);
+  const { connection, notice, canWrite, logout } = useSessionSummary(session);
 
   return (
     <div className="flex w-full max-w-2xl flex-col gap-6">
@@ -31,28 +29,11 @@ export function SessionSummary({ session }: SessionSummaryProps) {
 
       <section className="flex flex-col gap-2">
         <h2 className="text-lg font-medium">Acciones del catálogo</h2>
-        {canWrite ? (
-          <p className="text-sm text-zinc-600 dark:text-zinc-400">
-            Tu rol permite escribir. Las rutas reales de escritura llegan con HU-02.
-          </p>
-        ) : (
-          <p className="text-sm text-zinc-600 dark:text-zinc-400">
-            Tu rol es de sólo lectura: el servidor respondería 403 a cualquier escritura.
-          </p>
-        )}
-        <div className="flex flex-wrap gap-2">
-          {WRITE_ACTIONS.map((action) => (
-            <button
-              key={action}
-              type="button"
-              onClick={requestWriteAction}
-              disabled={!canWrite}
-              className="rounded border border-zinc-300 px-3 py-1.5 text-sm disabled:cursor-not-allowed disabled:opacity-50 dark:border-zinc-700"
-            >
-              {action}
-            </button>
-          ))}
-        </div>
+        <p className="text-sm text-zinc-600 dark:text-zinc-400">
+          {canWrite
+            ? 'Tu rol permite crear, editar y eliminar productos desde la pantalla del catálogo.'
+            : 'Tu rol es de sólo lectura: el servidor respondería 403 a cualquier escritura.'}
+        </p>
         <p aria-live="polite" role="status" className="min-h-5 text-sm text-amber-700">
           {notice}
         </p>

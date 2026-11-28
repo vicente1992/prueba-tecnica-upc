@@ -25,6 +25,17 @@ export type ProductResult =
   | { ok: true; product: ProductDetail }
   | { ok: false; error: ApiError };
 
+export type DeleteProductResult =
+  | { ok: true }
+  | { ok: false; error: ApiError };
+
+export type ProductWritePayload = {
+  upcCode: string;
+  upcDescription: string | null;
+  categoryCode: string;
+  subCategoryCode: string;
+};
+
 function isProductListItem(value: unknown): value is ProductListItem {
   if (typeof value !== 'object' || value === null) {
     return false;

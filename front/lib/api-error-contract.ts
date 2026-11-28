@@ -1,6 +1,7 @@
 export type ApiErrorCode =
   | 'invalid-credentials'
   | 'validation'
+  | 'conflict'
   | 'session-expired'
   | 'forbidden'
   | 'not-found'
@@ -16,6 +17,7 @@ export type ApiError = {
 export const MESSAGES: Record<ApiErrorCode, string> = {
   'invalid-credentials': 'Credenciales inválidas.',
   validation: 'Revisá los datos del formulario.',
+  conflict: 'Ese código UPC ya existe.',
   'session-expired': 'Tu sesión terminó. Volvé a ingresar.',
   forbidden: 'No tenés permiso para esta operación.',
   'not-found': 'No encontramos ese producto.',

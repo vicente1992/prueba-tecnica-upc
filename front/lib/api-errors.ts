@@ -36,6 +36,7 @@ export function classifyResponse(
     401: () => apiError(authenticated ? 'session-expired' : 'invalid-credentials'),
     403: () => apiError('forbidden'),
     404: () => apiError('not-found'),
+    409: () => apiError('conflict'),
   };
 
   return handlers[status]?.() ?? (status >= 500 ? apiError('server-error') : null);
