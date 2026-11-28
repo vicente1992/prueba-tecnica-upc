@@ -1,5 +1,3 @@
-import type { PrismaClient } from '../../generated/prisma/client';
-
 export type CategorySummary = {
   code: string;
   name: string;
@@ -40,7 +38,28 @@ export type ProductDetail = ProductListItem & {
   modifiedBy: string;
 };
 
-export type CatalogClient = Pick<
-  PrismaClient,
-  'category' | 'subcategory' | 'product'
->;
+export type ProductWriteInput = {
+  upcCode: string;
+  upcDescription?: string | null;
+  categoryCode: string;
+  subCategoryCode: string;
+};
+
+export type ProductWriteActor = {
+  username: string;
+};
+
+export type ProductWriteErrorCode =
+  | 'INVALID_CATEGORY_COMBINATION'
+  | 'UPC_ALREADY_EXISTS'
+  | 'PRODUCT_NOT_FOUND';
+
+export class ProductWriteError extends Error {
+  constructor(
+    readonly code: ProductWriteErrorCode,
+    message: string,
+  ) {
+    super(message);
+    this.name = 'ProductWriteError';
+  }
+}

@@ -1,20 +1,17 @@
+import type { PrismaClient } from '../../generated/prisma/client';
 import { normalizeCode } from '../catalog-code';
-import { findProductById } from '../queries/catalog-queries';
-import type { ProductDetail } from '../queries/catalog-queries';
 import {
   ProductWriteError,
+  type ProductDetail,
   type ProductWriteActor,
-  type ProductWriteClient,
   type ProductWriteInput,
-} from './product-write-types';
+} from '../catalog-contract';
+import { findProductById } from '../queries/catalog-queries';
 
-export { ProductWriteError } from './product-write-types';
-export type {
-  ProductWriteActor,
-  ProductWriteClient,
-  ProductWriteErrorCode,
-  ProductWriteInput,
-} from './product-write-types';
+type ProductWriteClient = Pick<
+  PrismaClient,
+  'category' | 'subcategory' | 'product'
+>;
 
 type NormalizedWrite = {
   upcCode: string;

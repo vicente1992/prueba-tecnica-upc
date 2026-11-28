@@ -15,7 +15,7 @@ import { CurrentUser } from '../auth/current-user.decorator';
 import type {
   ProductDetail,
   ProductListItem,
-} from '../catalog/queries/catalog-queries';
+} from '../catalog/catalog-contract';
 import { ProductIdPipe } from './product-id.pipe';
 import { ProductWriteDto } from './product-write.dto';
 import { ProductsService } from './products.service';

@@ -6,7 +6,7 @@ import {
 import type {
   CategorySummary,
   SubcategorySummary,
-} from '../catalog/queries/catalog-queries';
+} from '../catalog/catalog-contract';
 import { PrismaService } from '../prisma/prisma.service';
 
 @Injectable()

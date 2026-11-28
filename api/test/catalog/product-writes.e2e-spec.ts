@@ -10,7 +10,7 @@ import {
 import {
   ProductWriteError,
   type ProductWriteActor,
-} from '../../src/catalog/writes/product-write-types';
+} from '../../src/catalog/catalog-contract';
 import { PrismaClient } from '../../src/generated/prisma/client';
 import {
   LEADING_ZERO_UPC,

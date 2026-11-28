@@ -4,7 +4,7 @@ import {
   findProductById,
   listProducts,
 } from '../../src/catalog/queries/catalog-queries';
-import type { ProductDetail, ProductListItem } from '../../src/catalog/queries/catalog-queries';
+import type { ProductDetail, ProductListItem } from '../../src/catalog/catalog-contract';
 import { PRODUCT_NOT_FOUND_BODY } from '../../src/common/error-bodies';
 import { ProductsService } from '../../src/products/products.service';
 import type { PrismaService } from '../../src/prisma/prisma.service';

@@ -6,24 +6,22 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import {
+  ProductWriteError,
+  type ProductDetail,
+  type ProductListItem,
+  type ProductWriteActor,
+  type ProductWriteErrorCode,
+  type ProductWriteInput,
+} from '../catalog/catalog-contract';
+import {
   findProductById,
   listProducts as listProductRows,
-} from '../catalog/queries/catalog-queries';
-import type {
-  ProductDetail,
-  ProductListItem,
 } from '../catalog/queries/catalog-queries';
 import {
   createProduct as createProductRow,
   deleteProduct as deleteProductRow,
-  ProductWriteError,
   updateProduct as updateProductRow,
 } from '../catalog/writes/product-writes';
-import type {
-  ProductWriteActor,
-  ProductWriteErrorCode,
-  ProductWriteInput,
-} from '../catalog/writes/product-write-types';
 import {
   INVALID_CATEGORY_COMBINATION_BODY,
   PRODUCT_NOT_FOUND_BODY,

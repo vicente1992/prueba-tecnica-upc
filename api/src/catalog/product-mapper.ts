@@ -1,6 +1,6 @@
-import type { Prisma } from '../../generated/prisma/client';
-import { toIsoUtc } from '../../common/iso-date';
-import type { ProductListItem } from './catalog-query-types';
+import type { Prisma } from '../generated/prisma/client';
+import { toIsoUtc } from '../common/iso-date';
+import type { ProductListItem } from './catalog-contract';
 
 export const PRODUCT_ITEM_SELECTION = {
   id: true,

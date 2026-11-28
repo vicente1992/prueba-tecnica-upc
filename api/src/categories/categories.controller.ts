@@ -2,7 +2,7 @@ import { Controller, Get, Param } from '@nestjs/common';
 import type {
   CategorySummary,
   SubcategorySummary,
-} from '../catalog/queries/catalog-queries';
+} from '../catalog/catalog-contract';
 import { CategoriesService } from './categories.service';
 
 @Controller('categories')

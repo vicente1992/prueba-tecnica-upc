@@ -1,27 +1,20 @@
 import { toIsoUtc } from '../../common/iso-date';
+import type { PrismaClient } from '../../generated/prisma/client';
 import { normalizeCode } from '../catalog-code';
 import type {
-  CatalogClient,
   CategorySummary,
   ProductDetail,
   ProductListItem,
   ProductSummary,
   SubcategorySummary,
-} from './catalog-query-types';
+} from '../catalog-contract';
 import {
   PRODUCT_DETAIL_SELECTION,
   PRODUCT_ITEM_SELECTION,
   toProductListItem,
-} from './product-mapper';
+} from '../product-mapper';
 
-export type {
-  CatalogClient,
-  CategorySummary,
-  ProductDetail,
-  ProductListItem,
-  ProductSummary,
-  SubcategorySummary,
-} from './catalog-query-types';
+type CatalogClient = Pick<PrismaClient, 'category' | 'subcategory' | 'product'>;
 
 export async function listCategories(
   prisma: CatalogClient,
