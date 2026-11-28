@@ -5,9 +5,16 @@ import { AuthModule } from './auth/auth.module';
 import { AuthorizationModule } from './authorization/authorization.module';
 import { EnvModule } from './config/env.module';
 import { PrismaModule } from './prisma/prisma.module';
+import { ProductsModule } from './products/products.module';
 
 @Module({
-  imports: [EnvModule, PrismaModule, AuthModule, AuthorizationModule],
+  imports: [
+    EnvModule,
+    PrismaModule,
+    AuthModule,
+    AuthorizationModule,
+    ProductsModule,
+  ],
   controllers: [AppController],
   providers: [AppService],
 })

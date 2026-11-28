@@ -1,21 +1,27 @@
+import { toIsoUtc } from '../../common/iso-date';
 import { normalizeCode } from '../csv/normalize-row';
 import type {
   CatalogClient,
   CategorySummary,
+  ProductDetail,
+  ProductListItem,
   ProductSummary,
   SubcategorySummary,
 } from './catalog-query-types';
+import {
+  PRODUCT_DETAIL_SELECTION,
+  PRODUCT_ITEM_SELECTION,
+  toProductListItem,
+} from './product-mapper';
 
 export type {
   CatalogClient,
   CategorySummary,
+  ProductDetail,
+  ProductListItem,
   ProductSummary,
   SubcategorySummary,
 } from './catalog-query-types';
-
-function toIsoUtc(value: Date): string {
-  return value.toISOString().replace(/\.\d{3}Z$/, 'Z');
-}
 
 export async function listCategories(
   prisma: CatalogClient,
@@ -72,15 +78,56 @@ export async function listProductsBySubcategory(
     },
   });
 
-  return products.map(({ upcCode, upcDescription, subcategoryCode, addedBy, modifiedBy, subcategory, ...rest }) => ({
-    upcCode,
-    upcDescription,
-    subcategoryCode,
-    addedBy,  
-    modifiedBy,
-    categoryCode: subcategory.categoryCode,
-    dateAdded: toIsoUtc(rest.dateAdded),
-    updatedDate: toIsoUtc(rest.updatedDate),
-  
-  }));
+  return products.map(
+    ({
+      upcCode,
+      upcDescription,
+      subcategoryCode,
+      addedBy,
+      modifiedBy,
+      subcategory,
+      dateAdded,
+      updatedDate,
+    }) => ({
+      upcCode,
+      upcDescription,
+      subcategoryCode,
+      addedBy,
+      modifiedBy,
+      categoryCode: subcategory.categoryCode,
+      dateAdded: toIsoUtc(dateAdded),
+      updatedDate: toIsoUtc(updatedDate),
+    }),
+  );
+}
+
+export async function listProducts(
+  prisma: CatalogClient,
+): Promise<ProductListItem[]> {
+  const products = await prisma.product.findMany({
+    orderBy: { id: 'asc' },
+    select: PRODUCT_ITEM_SELECTION,
+  });
+
+  return products.map(toProductListItem);
+}
+
+export async function findProductById(
+  prisma: CatalogClient,
+  id: number,
+): Promise<ProductDetail | null> {
+  const product = await prisma.product.findUnique({
+    where: { id },
+    select: PRODUCT_DETAIL_SELECTION,
+  });
+
+  if (product === null) {
+    return null;
+  }
+
+  return {
+    ...toProductListItem(product),
+    addedBy: product.addedBy,
+    modifiedBy: product.modifiedBy,
+  };
 }

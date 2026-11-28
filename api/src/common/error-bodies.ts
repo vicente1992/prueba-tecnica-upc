@@ -17,3 +17,9 @@ export const INTERNAL_ERROR_BODY = {
   message: 'Error interno',
   errorCode: 'INTERNAL_ERROR',
 };
+
+export const PRODUCT_NOT_FOUND_BODY = {
+  statusCode: HttpStatus.NOT_FOUND,
+  message: 'Producto no encontrado',
+  errorCode: 'PRODUCT_NOT_FOUND',
+};

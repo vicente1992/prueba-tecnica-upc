@@ -23,6 +23,23 @@ export type ProductSummary = {
   modifiedBy: string;
 };
 
+export type ProductListItem = {
+  id: number;
+  upcCode: string;
+  upcDescription: string | null;
+  categoryCode: string;
+  categoryName: string;
+  subcategoryCode: string;
+  subcategoryName: string;
+  dateAdded: string;
+  updatedDate: string;
+};
+
+export type ProductDetail = ProductListItem & {
+  addedBy: string;
+  modifiedBy: string;
+};
+
 export type CatalogClient = Pick<
   PrismaClient,
   'category' | 'subcategory' | 'product'
