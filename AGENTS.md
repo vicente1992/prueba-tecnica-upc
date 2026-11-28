@@ -90,7 +90,7 @@ npm run build
 ## Data access
 
 - **One repository per aggregate or reference set, never per table.** `ProductsRepository` owns the product reads and writes, `CategoriesRepository` owns the seeded, read-only categories and subcategories, `UsersRepository` owns the user lookups. A repository per table produces two-method classes that call each other.
-- **The repository is the only class that injects `PrismaService`.** Services, controllers and authentication providers receive a repository instead; when `CategoriesService` stopped injecting Prisma, the boundary became visible in its constructor.
+- **The repository is the only class that injects `PrismaService`.** Services, controllers and authentication providers receive a repository instead; when `CategoriesService` stopped injecting Prisma, the boundary became visible in its constructor. `HealthService` is the one exception: it checks the connection itself, not a table, so it runs `SELECT 1` against `PrismaService`.
 - **`@Injectable()`, constructor injection, singleton, no mutable state.** A module provides and exports the repository (`CatalogModule`, `UsersModule`) and the feature module imports that module.
 - **Public signatures use domain types, never `Prisma.*`.** The mapping lives in `product-mapper.ts`; types and domain errors live in `<module>-contract.ts` (`catalog-contract.ts`, `users-contract.ts`).
 - **Never throw HTTP exceptions from a repository.** Throw the domain error (`ProductWriteError`) and translate it in the service (`WRITE_EXCEPTIONS` plus `translateWriteError`), so e2e specs and the CLI can use the repository without `@nestjs/common`.

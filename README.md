@@ -150,6 +150,8 @@ El cliente **no envía** `X-Jwt-Secret`: el secreto vive solo en la API y la cab
 
 El cuerpo de escritura lleva `upcCode` (12 dígitos), `upcDescription` (opcional, vacío se guarda como `NULL`), `categoryCode` y `subCategoryCode` (los nombres del enunciado). La respuesta usa `subcategoryCode`, el nombre que ya tenía la lista desde la feature 005: la asimetría es sólo de nombres, el valor es el mismo. El `ValidationPipe` global descarta cualquier otro campo, así que `dateAdded`, `updatedDate`, `addedBy`, `modifiedBy` y `token` se ignoran si llegan.
 
+`GET /health` es público y no lleva credencial: responde `200` con `{ "status": "ok", "database": "up" }`, o `503` con `"database": "down"` cuando la base no responde. Sirve de sonda para un healthcheck externo.
+
 Un cuerpo inválido responde `400` con el detalle de cada campo y nombra el que falta; una subcategoría que no pertenece a la categoría indicada responde `400` con `INVALID_CATEGORY_COMBINATION`; un UPC repetido responde `409` con `UPC_ALREADY_EXISTS` y el catálogo no cambia. La administración de categorías y subcategorías queda fuera de alcance: esas rutas sólo leen.
 
 ## 3. Front (Next.js)

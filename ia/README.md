@@ -202,3 +202,10 @@ La entrega del servidor no cubre las pantallas: la feature `004-front-session` l
 | El repositorio lanza errores de dominio y el servicio traduce a HTTP (2026-11-27) | Los e2e y el cargador usan el repositorio sin arrastrar `@nestjs/common`; la traducción queda en un solo lugar (`WRITE_EXCEPTIONS`) | Lanzar `NotFoundException`/`ConflictException` desde el repositorio: acopla la capa de datos al transporte |
 | `updateProduct` abre su propia `$transaction` (2026-11-27) | Cinco statements secuenciales —existencia, pertenencia, UPC, actualización y relectura— dejaban una ventana en la que dos ediciones concurrentes se intercalan | Transaccionar en el servicio: el repositorio dejaría de ser dueño de su unidad de trabajo |
 | La fecha de modificación la escribe la base, no el repositorio (2026-11-27) | El trigger `products_set_updated_date` ya la fuerza; el `new Date()` del repositorio era peso muerto y contradecía la propiedad de las fechas registrada en esta feature | Enviar `updatedDate` desde el repositorio: reloj de la aplicación conviviendo con el de la base |
+
+## Extra HU-E2 — Endpoint de salud
+
+| Decisión | Motivo | Alternativa descartada |
+|---|---|---|
+| `GET /health` público, con `SELECT 1` y `503` cuando la base no responde (2026-11-27) | Es la sonda que pide la HU-E2 y cuesta una consulta; el cuerpo distingue el API encendido de la base caída, que es lo que un healthcheck necesita saber | `@nestjs/terminus`: una dependencia nueva para una consulta que cabe en cinco líneas |
+| El servicio `api` no se agregó a `docker-compose.yml` (2026-11-27) | No hay Dockerfile y el README levanta el API con `pnpm start:dev`; el compose sólo provee PostgreSQL. La ruta queda lista para colgarle un healthcheck a cualquier orquestador | Construir una imagen y mover el arranque al compose: cambia el flujo documentado y duplica la instalación de dependencias |
