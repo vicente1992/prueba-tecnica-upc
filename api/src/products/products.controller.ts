@@ -16,6 +16,8 @@ import type {
   ProductDetail,
   ProductListItem,
 } from '../catalog/catalog-contract';
+import { Roles } from '../authorization/roles.decorator';
+import { Role } from '../generated/prisma/client';
 import { ProductIdPipe } from './product-id.pipe';
 import { ProductWriteDto } from './product-write.dto';
 import { ProductsService } from './products.service';
@@ -35,6 +37,7 @@ export class ProductsController {
   }
 
   @Post()
+  @Roles(Role.admin)
   createProduct(
     @Body() body: ProductWriteDto,
     @CurrentUser() user: SessionUser,
@@ -43,6 +46,7 @@ export class ProductsController {
   }
 
   @Put(':id')
+  @Roles(Role.admin)
   putProduct(
     @Param('id', ProductIdPipe) id: number,
     @Body() body: ProductWriteDto,
@@ -52,6 +56,7 @@ export class ProductsController {
   }
 
   @Patch(':id')
+  @Roles(Role.admin)
   patchProduct(
     @Param('id', ProductIdPipe) id: number,
     @Body() body: ProductWriteDto,
@@ -71,6 +76,7 @@ export class ProductsController {
   }
 
   @Delete(':id')
+  @Roles(Role.admin)
   @HttpCode(HttpStatus.NO_CONTENT)
   deleteProduct(@Param('id', ProductIdPipe) id: number): Promise<void> {
     return this.productsService.deleteProduct(id);
