@@ -1,0 +1,22 @@
+export type ApiErrorCode =
+  | 'invalid-credentials'
+  | 'validation'
+  | 'session-expired'
+  | 'forbidden'
+  | 'server-error'
+  | 'offline';
+
+export type ApiError = {
+  code: ApiErrorCode;
+  message: string;
+  details?: string[];
+};
+
+export const MESSAGES: Record<ApiErrorCode, string> = {
+  'invalid-credentials': 'Credenciales inválidas.',
+  validation: 'Revisá los datos del formulario.',
+  'session-expired': 'Tu sesión terminó. Volvé a ingresar.',
+  forbidden: 'No tenés permiso para esta operación.',
+  'server-error': 'El servidor no pudo completar la operación.',
+  offline: 'No se pudo conectar con el servidor.',
+};
