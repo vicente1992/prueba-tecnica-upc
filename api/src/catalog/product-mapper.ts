@@ -1,6 +1,10 @@
 import type { Prisma } from '../generated/prisma/client';
 import { toIsoUtc } from '../common/iso-date';
-import type { ProductListItem, ProductSummary } from './catalog-contract';
+import type {
+  ProductDetail,
+  ProductListItem,
+  ProductSummary,
+} from './catalog-contract';
 
 export const PRODUCT_ITEM_SELECTION = {
   id: true,
@@ -18,29 +22,8 @@ export const PRODUCT_ITEM_SELECTION = {
   },
 } as const;
 
-export const PRODUCT_DETAIL_SELECTION = {
-  ...PRODUCT_ITEM_SELECTION,
-  addedBy: true,
-  modifiedBy: true,
-} as const;
-
-export const PRODUCT_SUMMARY_SELECTION = {
-  upcCode: true,
-  upcDescription: true,
-  subcategoryCode: true,
-  dateAdded: true,
-  updatedDate: true,
-  addedBy: true,
-  modifiedBy: true,
-  subcategory: { select: { categoryCode: true } },
-} as const;
-
 export type ProductItemRow = Prisma.ProductGetPayload<{
   select: typeof PRODUCT_ITEM_SELECTION;
-}>;
-
-export type ProductSummaryRow = Prisma.ProductGetPayload<{
-  select: typeof PRODUCT_SUMMARY_SELECTION;
 }>;
 
 export function toProductListItem(row: ProductItemRow): ProductListItem {
@@ -56,6 +39,39 @@ export function toProductListItem(row: ProductItemRow): ProductListItem {
     updatedDate: toIsoUtc(row.updatedDate),
   };
 }
+
+export const PRODUCT_DETAIL_SELECTION = {
+  ...PRODUCT_ITEM_SELECTION,
+  addedBy: true,
+  modifiedBy: true,
+} as const;
+
+export type ProductDetailRow = Prisma.ProductGetPayload<{
+  select: typeof PRODUCT_DETAIL_SELECTION;
+}>;
+
+export function toProductDetail(row: ProductDetailRow): ProductDetail {
+  return {
+    ...toProductListItem(row),
+    addedBy: row.addedBy,
+    modifiedBy: row.modifiedBy,
+  };
+}
+
+export const PRODUCT_SUMMARY_SELECTION = {
+  upcCode: true,
+  upcDescription: true,
+  subcategoryCode: true,
+  dateAdded: true,
+  updatedDate: true,
+  addedBy: true,
+  modifiedBy: true,
+  subcategory: { select: { categoryCode: true } },
+} as const;
+
+export type ProductSummaryRow = Prisma.ProductGetPayload<{
+  select: typeof PRODUCT_SUMMARY_SELECTION;
+}>;
 
 export function toProductSummary(row: ProductSummaryRow): ProductSummary {
   return {

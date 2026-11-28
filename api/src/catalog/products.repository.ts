@@ -14,6 +14,7 @@ import {
   PRODUCT_DETAIL_SELECTION,
   PRODUCT_ITEM_SELECTION,
   PRODUCT_SUMMARY_SELECTION,
+  toProductDetail,
   toProductListItem,
   toProductSummary,
 } from './product-mapper';
@@ -129,15 +130,7 @@ export class ProductsRepository {
       select: PRODUCT_DETAIL_SELECTION,
     });
 
-    if (product === null) {
-      return null;
-    }
-
-    return {
-      ...toProductListItem(product),
-      addedBy: product.addedBy,
-      modifiedBy: product.modifiedBy,
-    };
+    return product === null ? null : toProductDetail(product);
   }
 
   private normalizeWrite(input: ProductWriteInput): NormalizedWrite {
