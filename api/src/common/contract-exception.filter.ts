@@ -4,6 +4,7 @@ import {
   ExceptionFilter,
   HttpException,
   HttpStatus,
+  Logger,
 } from '@nestjs/common';
 import type { Response } from 'express';
 import {
@@ -14,6 +15,8 @@ import {
 
 @Catch()
 export class ContractExceptionFilter implements ExceptionFilter {
+  private readonly logger = new Logger(ContractExceptionFilter.name);
+
   catch(exception: unknown, host: ArgumentsHost): void {
     const response = host.switchToHttp().getResponse<Response>();
     const status = exception instanceof HttpException ? exception.getStatus() : 500;
@@ -33,6 +36,10 @@ export class ContractExceptionFilter implements ExceptionFilter {
       return;
     }
 
+    this.logger.error(
+      'Error no controlado',
+      exception instanceof Error ? exception.stack : String(exception),
+    );
     response.status(HttpStatus.INTERNAL_SERVER_ERROR).json(INTERNAL_ERROR_BODY);
   }
 }

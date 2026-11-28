@@ -23,3 +23,15 @@ export const PRODUCT_NOT_FOUND_BODY = {
   message: 'Producto no encontrado',
   errorCode: 'PRODUCT_NOT_FOUND',
 };
+
+export const UPC_ALREADY_EXISTS_BODY = {
+  statusCode: HttpStatus.CONFLICT,
+  message: 'El código UPC ya existe',
+  errorCode: 'UPC_ALREADY_EXISTS',
+};
+
+export const INVALID_CATEGORY_COMBINATION_BODY = {
+  statusCode: HttpStatus.BAD_REQUEST,
+  message: 'La subcategoría no pertenece a la categoría indicada',
+  errorCode: 'INVALID_CATEGORY_COMBINATION',
+};

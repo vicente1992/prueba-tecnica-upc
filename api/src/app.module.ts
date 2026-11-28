@@ -3,6 +3,7 @@ import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { AuthModule } from './auth/auth.module';
 import { AuthorizationModule } from './authorization/authorization.module';
+import { CategoriesModule } from './categories/categories.module';
 import { EnvModule } from './config/env.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { ProductsModule } from './products/products.module';
@@ -13,6 +14,7 @@ import { ProductsModule } from './products/products.module';
     PrismaModule,
     AuthModule,
     AuthorizationModule,
+    CategoriesModule,
     ProductsModule,
   ],
   controllers: [AppController],
