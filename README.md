@@ -13,7 +13,7 @@ Las historias de usuario y los criterios de evaluación están en **`PruebaTecni
 ## 1. Base de datos (PostgreSQL 16)
 
 ```bash
-cp .env.example .env   # ya incluido; sólo si falta
+cp .env.example .env      # trae los valores de ejemplo de desarrollo
 docker compose up -d
 docker compose ps          # el servicio "db" debe aparecer como (healthy)
 ```
@@ -44,11 +44,11 @@ docker compose down -v     # elimina el contenedor y los datos
 
 ## 2. API (NestJS + Prisma)
 
-Los tres `.env` (raíz, `api/` y `front/`) **están versionados** con los valores descartables de desarrollo que coinciden con el `docker-compose.yml`, para que el evaluador no configure nada. Traen los mismos valores que los `.env.example`, que quedan como referencia de qué variables existen: si un archivo falta, se regenera copiándolo.
+Los `.env` **no se versionan**: las plantillas `.env.example` ya traen los valores de ejemplo de desarrollo que coinciden con el `docker-compose.yml`, así que levantar el proyecto es copiar cada plantilla una vez. Ninguna credencial real entra al repositorio.
 
 ```bash
 cd api
-cp .env.example .env      # sólo si el .env incluido falta
+cp .env.example .env      # trae los valores de ejemplo de desarrollo
 pnpm install               # instala dependencias y genera el cliente Prisma
 pnpm run db:setup          # genera el cliente, aplica migraciones y siembra usuarios
 pnpm run load              # carga data/productos.csv en el catálogo
@@ -158,7 +158,7 @@ Un cuerpo inválido responde `400` con el detalle de cada campo y nombra el que 
 
 ```bash
 cd front
-cp .env.example .env.local   # NEXT_PUBLIC_API_URL=http://localhost:3001
+cp .env.example .env         # NEXT_PUBLIC_API_URL=http://localhost:3001
 npm install
 npm run dev                  # el Front queda en 3000 (el script ya fija el puerto)
 ```
@@ -213,7 +213,7 @@ Cada desviación deliberada respecto del enunciado, con su motivo. El detalle t�
 6. **Autorización por método HTTP, con roles declarados encima.** `GET` para `admin` y `manager`; `POST`, `PUT`, `PATCH` y `DELETE` sólo para `admin`. La regla vive en un guard global, así que una ruta nueva de escritura queda protegida sin anotarla; además, las cuatro rutas de escritura de productos declaran `@Roles(Role.admin)`, y el guard lee ese decorador primero, de modo que el rol exigido se ve en el controlador y no cambia el valor por defecto.
 7. **La auditoría es del servidor.** `date_added` y `updated_date` los asigna PostgreSQL (defaults + triggers) y `added_by`/`modified_by` salen de la sesión autenticada, no del formulario; el `ValidationPipe` descarta esos cuatro campos si llegan en el cuerpo. Es una desviación del criterio 7 de HU-02, que pide aceptar esas fechas y usuarios del formulario; se prioriza que la auditoría no dependa de lo que declare el cliente.
 8. **La carga inicial será un comando (`pnpm run load`), no `POST /load`.** Evita un endpoint sin autenticación. No se llama `import` porque `pnpm import` es un comando nativo de pnpm.
-9. **Los tres `.env` se versionan.** El enunciado pide un `.env` commiteado para que el evaluador levante el proyecto sin configurar nada. Se versionan raíz, `api/` y `front/` con los valores descartables de desarrollo, idénticos a sus `.env.example`: no hay secreto real que exponer y el arranque queda en un solo paso. Las plantillas se conservan como documentación de las variables.
+9. **Los `.env` no se versionan; las plantillas traen los valores de ejemplo.** El enunciado (§10) pide un `.env` en el repositorio para que el evaluador no configure nada. Se prioriza no versionar credenciales, ni siquiera descartables: los tres `.env.example` (raíz, `api/` y `front/`) ya contienen los valores de ejemplo que coinciden con el `docker-compose.yml`, así que el arranque sigue siendo copiar y levantar, y ninguna clave entra al historial.
 10. **`products` no guarda `category_code`.** La categoría se deriva de la subcategoría, así que un producto no puede quedar en una categoría contradictoria.
 11. **"Cargar todas las filas tal como vienen" se cumple contabilizándolas, no insertándolas.** HU-01 pide no perder ningún registro; a la vez exige campos obligatorios y UPC único, que nueve filas del archivo incumplen. Se resuelve con dos niveles: las 120 filas quedan en `import_rows` con su motivo, y solo las 109 válidas entran al catálogo. Así no se pierde ni se inventa nada.
 12. **El error de login no distingue usuario inexistente de contraseña incorrecta.** El enunciado pide decir cuál de los dos datos falló; un mensaje distinto convierte el login en un oráculo que revela qué cuentas existen. Ambas fallas responden 401 con el mismo texto genérico. Un cuerpo inválido (falta un campo, tipo incorrecto, contraseña de sólo espacios) sí responde 400 con el detalle del DTO, porque ahí no se revela ninguna cuenta.
