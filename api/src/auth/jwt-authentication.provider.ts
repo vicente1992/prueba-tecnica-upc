@@ -5,7 +5,7 @@ import {
   AuthenticationProvider,
   AuthenticationRegistry,
 } from '@nestjs/authentication';
-import { PrismaService } from '../prisma/prisma.service';
+import { UsersRepository } from '../users/users.repository';
 import type { AccessTokenClaims, SessionUser } from './auth.types';
 
 @Injectable()
@@ -13,7 +13,7 @@ export class JwtAuthenticationProvider extends AuthenticationProvider<SessionUse
   constructor(
     registry: AuthenticationRegistry,
     private readonly jwt: JwtService,
-    private readonly prisma: PrismaService,
+    private readonly users: UsersRepository,
   ) {
     super();
     registry.registerProvider(this);
@@ -40,13 +40,13 @@ export class JwtAuthenticationProvider extends AuthenticationProvider<SessionUse
       throw new AuthenticationError('Credenciales inválidas');
     }
 
-    const user = await this.prisma.user.findUnique({ where: { id: claims.sub } });
+    const user = await this.users.findById(claims.sub);
 
     if (!user) {
       throw new AuthenticationError('Credenciales inválidas');
     }
 
-    return { user: { id: user.id, username: user.username, role: user.role } };
+    return { user };
   }
 
   challenge(): string {

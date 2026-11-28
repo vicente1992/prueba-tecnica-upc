@@ -2,19 +2,18 @@ import { JwtService } from '@nestjs/jwt';
 import bcrypt from 'bcryptjs';
 import { describe, expect, it } from 'vitest';
 import { AuthService } from '../../src/auth/auth.service';
-import type { PrismaService } from '../../src/prisma/prisma.service';
+import type { UserCredentials } from '../../src/users/users-contract';
+import type { UsersRepository } from '../../src/users/users.repository';
 
 const SECRET = 'secreto-de-prueba';
 const HASH = bcrypt.hashSync('Admin123!', 10);
 
-function serviceWith(user: unknown, secret = SECRET): AuthService {
-  const prisma = {
-    user: {
-      findUnique: async () => user,
-    },
-  } as unknown as PrismaService;
+function serviceWith(user: UserCredentials | null, secret = SECRET): AuthService {
+  const users = {
+    findByUsername: async () => user,
+  } as unknown as UsersRepository;
 
-  return new AuthService(prisma, new JwtService({ secret }));
+  return new AuthService(users, new JwtService({ secret }));
 }
 
 describe('AuthService', () => {

@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import bcrypt from 'bcryptjs';
-import { PrismaService } from '../prisma/prisma.service';
+import { UsersRepository } from '../users/users.repository';
 import type { AccessTokenClaims } from './auth.types';
 import { DECOY_HASH, invalidCredentials } from './auth-utils';
 import type { LoginDto } from './login.dto';
@@ -10,12 +10,12 @@ import type { LoginDto } from './login.dto';
 @Injectable()
 export class AuthService {
   constructor(
-    private readonly prisma: PrismaService,
+    private readonly users: UsersRepository,
     private readonly jwt: JwtService,
   ) {}
 
   async login({ username, password }: LoginDto): Promise<{ accessToken: string }> {
-    const user = await this.prisma.user.findUnique({ where: { username } });
+    const user = await this.users.findByUsername(username);
     const matches = await bcrypt.compare(password, user?.passwordHash ?? DECOY_HASH);
 
     if (!user || !matches) {
