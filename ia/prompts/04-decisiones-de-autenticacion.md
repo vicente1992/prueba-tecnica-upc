@@ -2,7 +2,7 @@
 
 **Herramienta:** OpenCode (DeepSeek V4.1 Flash)
 **Fecha:** 2026-11-27
-**Archivos modificados:** `specs/003-user-auth/`, `README.md`, `ia/README.md`, este documento
+**Archivos modificados:** `ia/planes/specs/003-user-auth/`, `README.md`, `ia/README.md`, este documento
 
 ## Prompt
 

@@ -39,7 +39,7 @@ Se conservó la estructura y el contenido verificado de la v1 y se agregaron tre
 
 ### Decisión
 
-- **Aceptado:** la corrección del estado de git (repositorio raíz único, `main`, remoto, `api/` sin `.git` propio), las decisiones vinculantes (Prisma, Zod con `StandardSchemaValidationPipe`, el script `load` y no `import`, autorización por permiso, orden HU-01 → HU-03 → HU-02 → HU-04) y la nota de que `specs/` todavía no existe.
+- **Aceptado:** la corrección del estado de git (repositorio raíz único, `main`, remoto, `api/` sin `.git` propio), las decisiones vinculantes (Prisma, Zod con `StandardSchemaValidationPipe`, el script `load` y no `import`, autorización por permiso, orden HU-01 → HU-03 → HU-02 → HU-04) y la nota de que `ia/planes/specs/` todavía no existe.
 - **Corregido:** se agregó la trampa de la fila 118 (rechazo por cantidad de columnas ≠ 9, no por comas) que la v1 solo mencionaba de pasada.
 - **Detectado, sin resolver:** el `.env` que el enunciado (§10) y la constitución exigen versionar sigue listado en `.gitignore`, así que hoy no está trackeado. Queda documentado como acción pendiente (`git add -f .env`) en lugar de cambiar el `.gitignore` por iniciativa propia.
 - **Descartado:** el número de versión de pnpm como dato fijo (depende de la máquina); se documenta solo el lockfile v9.
