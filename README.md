@@ -52,7 +52,7 @@ cp .env.example .env      # credenciales de desarrollo descartables
 pnpm install               # instala dependencias y genera el cliente Prisma
 pnpm run db:setup          # genera el cliente, aplica migraciones y siembra usuarios
 pnpm run load              # carga data/productos.csv en el catálogo
-pnpm start:dev             # http://localhost:3000
+pnpm start:dev             # http://localhost:3001
 ```
 
 Comandos disponibles:
@@ -119,7 +119,7 @@ Las contraseñas se guardan con **bcrypt** (costo 10) en `users.password_hash`. 
 El inicio de sesión es `POST /auth/login` con cuerpo JSON y devuelve `{ accessToken }`:
 
 ```bash
-curl -s -X POST http://localhost:3000/auth/login \
+curl -s -X POST http://localhost:3001/auth/login \
   -H "Content-Type: application/json" \
   -d '{"username":"admin@prueba.local","password":"Admin123!"}'
 ```
@@ -129,21 +129,34 @@ curl -s -X POST http://localhost:3000/auth/login \
 - El cuerpo del login se valida con un DTO de `class-validator` (`LoginDto`). Un cuerpo inválido —campo faltante, tipo incorrecto o contraseña de sólo espacios— responde `400` con el detalle de cada campo; el `401` genérico queda reservado para credenciales incorrectas, que es donde importa no revelar nada.
 
 El cliente **no envía** `X-Jwt-Secret`: el secreto vive solo en la API y la cabecera se ignora si llega.
-- Para las consultas se envía `Authorization: Bearer <accessToken>`; en las escrituras del contrato la credencial también se acepta en el campo `token` del cuerpo.
+- La credencial viaja **sólo** en `Authorization: Bearer <accessToken>`, para cualquier método. El campo `token` en el cuerpo de las escrituras que pide el enunciado no se lee: duplicar la credencial multiplica los lugares donde queda registrada (ver desviación 15).
 - **Autorización por método HTTP**: `GET` para `admin` y `manager`; cualquier otro método solo para `admin`. Un `manager` que intente escribir recibe `403` y el catálogo no cambia.
 - `GET /products/:id/delete` **no existe**: un enlace que borra puede dispararse desde cualquier página. El borrado es `DELETE /products/:id`.
 - La sesión vive en el `localStorage` del navegador. Cerrar sesión descarta la credencial; no hay endpoint de logout porque no hay estado en el servidor.
-- CORS acepta solo los orígenes de `CORS_ORIGINS` (por defecto `http://localhost:3001`). Para probar desde otro origen, se agrega a `api/.env`.
+- CORS acepta solo los orígenes de `CORS_ORIGINS` (por defecto `http://localhost:3000`). Para probar desde otro origen, se agrega a `api/.env`.
 
 ## 3. Front (Next.js)
 
 ```bash
 cd front
+cp .env.example .env.local   # NEXT_PUBLIC_API_URL=http://localhost:3001
 npm install
-npm run dev -- -p 3001     # el enunciado espera el Front en 3001
+npm run dev                  # el Front queda en 3000 (el script ya fija el puerto)
 ```
 
-`next dev` sin `-p` toma el puerto 3000 y choca con la API.
+El Front ocupa el 3000; la API escucha en 3001 (`PORT` en `api/.env`). Cambiar esos puertos obliga a tocar `NEXT_PUBLIC_API_URL` y `CORS_ORIGINS`, que es la razón de dejarlos explícitos en ambos `.env.example`.
+
+`NEXT_PUBLIC_API_URL` es la única configuración del Front. No existe variable para el secreto de firma ni para la credencial: el secreto no se envía y la credencial vive sólo en `localStorage` (desviaciones 1, 3 y 15).
+
+### Qué hace la interfaz
+
+| Pantalla | Comportamiento |
+|---|---|
+| `/login` | Formulario con usuario y contraseña. Un error de credenciales muestra el mismo mensaje para usuario inexistente y contraseña incorrecta; un cuerpo inválido muestra el detalle del campo. |
+| `/panel` | Área privada: usuario, rol y la comprobación de que una petición autenticada al API responde. Sin credencial redirige a `/login`. |
+| Cerrar sesión | Descarta la credencial con `router.replace`, así el botón de retroceso no vuelve al panel. El cierre se propaga a las demás pestañas abiertas. |
+
+Los permisos se ven en `/panel`: `admin` con las acciones de escritura habilitadas, `manager` con ellas deshabilitadas y la explicación de que el servidor respondería `403`. Es información de interfaz: la decisión la toma la API en cada petición. Las rutas reales de escritura llegan con HU-04.
 
 ## Pruebas: Vitest en lugar de Jest
 
@@ -175,6 +188,8 @@ Cada desviación deliberada respecto del enunciado, con su motivo. El detalle t�
 10. **`products` no guarda `category_code`.** La categoría se deriva de la subcategoría, así que un producto no puede quedar en una categoría contradictoria.
 11. **"Cargar todas las filas tal como vienen" se cumple contabilizándolas, no insertándolas.** HU-01 pide no perder ningún registro; a la vez exige campos obligatorios y UPC único, que nueve filas del archivo incumplen. Se resuelve con dos niveles: las 120 filas quedan en `import_rows` con su motivo, y solo las 109 válidas entran al catálogo. Así no se pierde ni se inventa nada.
 12. **El error de login no distingue usuario inexistente de contraseña incorrecta.** El enunciado pide decir cuál de los dos datos falló; un mensaje distinto convierte el login en un oráculo que revela qué cuentas existen. Ambas fallas responden 401 con el mismo texto genérico. Un cuerpo inválido (falta un campo, tipo incorrecto, contraseña de sólo espacios) sí responde 400 con el detalle del DTO, porque ahí no se revela ninguna cuenta.
-13. **CORS con lista blanca, no abierto.** El enunciado pide aceptar cualquier origen; con CORS abierto, cualquier página que el usuario visite puede leer respuestas autenticadas de la API desde su navegador. Se aceptan sólo los orígenes declarados en `CORS_ORIGINS` (por defecto `http://localhost:3001`). Para probar desde otro origen, se agrega a esa variable en `api/.env`; no hace falta tocar código.
+13. **CORS con lista blanca, no abierto.** El enunciado pide aceptar cualquier origen; con CORS abierto, cualquier página que el usuario visite puede leer respuestas autenticadas de la API desde su navegador. Se aceptan sólo los orígenes declarados en `CORS_ORIGINS` (por defecto `http://localhost:3000`). Para probar desde otro origen, se agrega a esa variable en `api/.env`; no hace falta tocar código.
 14. **El login es `POST`, no `GET`.** El enunciado lo define como `GET /auth/login?username=&password=`. Una contraseña en la URL queda en el historial del navegador, en los logs del servidor y en cualquier proxy; se usa `POST /auth/login` con cuerpo JSON y el `GET` responde 404 (la ruta no existe). El mismo criterio se aplica a la credencial: nunca viaja en la URL.
+15. **La credencial no se acepta en el cuerpo.** El enunciado pide enviar `token` junto a los datos en las escrituras. El API sólo lee `Authorization: Bearer`, así que ese campo se ignora: una segunda copia de la credencial termina en logs, proxies y capturas del cuerpo, y no aporta nada que la cabecera no resuelva.
+16. **El Front ocupa el puerto 3000 y la API el 3001.** El enunciado ubica el API en 3000 y deja el Front en 3000 en sus ejemplos de arranque, así que los dos no pueden convivir. Se prioriza que el evaluador abra la interfaz en `http://localhost:3000` y el API se mueve a 3001 (`PORT` en `api/.env`). Cambiarlos exige tocar `NEXT_PUBLIC_API_URL` y `CORS_ORIGINS`, los dos únicos lugares que los conocen.
 

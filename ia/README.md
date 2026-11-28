@@ -10,7 +10,7 @@ Este documento registra qué herramientas de IA se usaron, para qué, y qué se 
 | OpenCode | DeepSeek V4.1 Flash | Creación de `AGENTS.md`, configuración de Spec Kit, auditoría del plan contra el CSV real y el stack instalado, redacción de la documentación de `ia/` |
 | Spec Kit (`specify-cli` 1.4.5) | — | Flujo de especificación: constitución del proyecto y, a partir de ella, especificaciones por historia de usuario |
 
-No se usó IA generativa para escribir código de la aplicación todavía: al 2026-11-27 el repositorio contiene el enunciado, el dataset, el scaffold de `api/` y `front/`, la configuración de Spec Kit y esta documentación.
+La IA también escribió código de la aplicación, siempre bajo decisiones del desarrollador registradas en este README y en `ia/prompts/`: el esquema y las migraciones de Prisma, la carga inicial del catálogo, la autenticación con JWT y la sesión del Front. Cada feature conserva su especificación en `specs/` y sus desviaciones en el README raíz.
 
 ## Estructura
 
@@ -121,6 +121,7 @@ NestJS 12 publica sus paquetes como ESM exclusivamente y **Jest 30 solo acepta `
 | `@nestjs/authentication` 0.1.8 como guard global | Toda ruta cerrada por defecto, `@Public()` explícito y 401 con `WWW-Authenticate` sin escribir el guard | Passport + `passport-jwt`: tres paquetes de terceros para lo mismo |
 | Firma con `@nestjs/jwt` y un `AuthenticationProvider` propio | El `JWT_SECRET` versionado tiene 19 bytes y `accessToken.key` exige 32; el secreto se conserva tal cual | Rellenar o hashear el secreto: produciría tokens que nadie más puede verificar |
 | Hash señuelo al comparar contraseñas | Un usuario inexistente tarda lo mismo que uno con contraseña incorrecta | `if (!user) throw`: convierte el login en un buscador de cuentas |
+| La credencial viaja sólo en `Authorization: Bearer`; el campo `token` del cuerpo se ignora (decisión del autor) | El enunciado pide mandar `token` junto a los datos en las escrituras. Una segunda copia de la credencial termina en logs, en proxies y en capturas del cuerpo, y no aporta nada que la cabecera no resuelva. Es una desviación deliberada del contrato, registrada como punto 15 de `README.md` | Aceptar el `token` del cuerpo en las escrituras: se descartó porque multiplica los lugares donde la credencial puede quedar registrada sin habilitar ningún caso de uso nuevo |
 | Un único 401 genérico | No revela si el usuario existe ni qué dato falló | Mensaje por caso, como pide el enunciado: se descartó por oráculo de cuentas |
 | Login `POST` con cuerpo JSON | Una contraseña en la URL queda en historial, logs y proxies | `GET` con query string del enunciado: responde 404 |
 | El secreto no viaja desde el cliente | Si el Front lo enviara, cualquiera que lea su código firma un token `admin` | `X-Jwt-Secret` enviado por el Front: se ignora en la API |
@@ -133,3 +134,22 @@ NestJS 12 publica sus paquetes como ESM exclusivamente y **Jest 30 solo acepta `
 | Filtro global que normaliza 401/403 | El guard devuelve `{message,error,statusCode}`; el contrato pide `{statusCode,message,errorCode}` | Reconstruir el cuerpo en cada controlador: repetitivo y fácil de olvidar |
 | Cuerpos de error en `common/error-bodies.ts` | Un solo lugar define el texto y el `errorCode` que exige el contrato; el filtro, el guard y el login los comparten | Repetir el literal en cada `throw`: tres copias que se desincronizan en cuanto cambia un mensaje |
 | Utilidades de autenticación en `auth/auth-utils.ts` | El hash señuelo y el rechazo genérico viven fuera del servicio, que queda sólo con la lógica de login | Dejarlos en `auth.service.ts`: el controlador importaba del servicio una excepción que no era suya |
+
+### Alcance del Front en HU-03
+
+La entrega del servidor no cubre las pantallas: la feature `004-front-session` las especifica (acceso, sesión en `localStorage`, cierre y permisos por rol). HU-03 queda completa cuando esa entrega exista; hasta entonces el criterio de aceptación 4 y la mitad de su definición de terminado están pendientes.
+
+## Decisiones de la feature `004-front-session`
+
+| Decisión | Motivo | Alternativa descartada |
+|---|---|---|
+| La protección de rutas es un componente cliente (`SessionGuard`), no `middleware` | El servidor no puede leer `localStorage`; un `middleware` sólo vería una cookie, y la credencial no va en cookies (`spec.md` FR-004) | `middleware` con la credencial en cookie: cambia el contrato de la sesión y agrega un canal que el enunciado no pide |
+| Un único módulo (`lib/session.ts`) toca `localStorage` | Un solo lugar decide cómo se guarda, se lee y se descarta; ningún componente puede dejar un token muerto | Acceso directo desde cada componente: cada pantalla repetiría el parseo y el manejo del token ilegible |
+| El `401` se maneja en `authorizedFetch`, antes de que el componente vea la respuesta | Si cada pantalla lo comprueba, alguna lo va a olvidar y quedará un token inválido en el almacenamiento | Que cada llamador inspeccione el status: repetido y fácil de omitir |
+| `?next=` se valida (empieza con `/` y no con `//`) | Sin esa comprobación el login es un redirector abierto hacia cualquier dominio | Redirigir al valor recibido: una línea menos y un agujero real |
+| El rol del token es ayuda visual; la autoridad sigue en el servidor | La firma no se verifica en el cliente y no hace falta: la API decide en cada petición (`spec.md` FR-010) | Derivar permisos del token y ocultar funcionalidad como si fuera control de acceso |
+| El cierre de sesión se propaga con el evento `storage` más un evento propio | `localStorage` no avisa a la misma pestaña y sí a las demás; con los dos eventos el estado converge sin recargar | Recargar la página al cerrar: pierde el estado del resto de la interfaz |
+| El Front queda en 3000 y la API en 3001 (decisión del autor) | El enunciado usa 3000 para el API, pero el autor quiere la interfaz en 3000; los dos procesos no pueden compartir puerto. El API se mueve a 3001 y el cambio queda concentrado en `PORT`, `CORS_ORIGINS` y `NEXT_PUBLIC_API_URL` | Mantener el API en 3000 y pedirle al evaluador que abra el Front en 3000 con otro puerto para el API: obliga a recordar una bandera al arrancar y contradice el pedido |
+| Toda la lógica de una pantalla vive en un **custom hook** (`front/hooks/`), no en el componente (decisión del autor) | Cinco hooks: `use-login-form` (formulario), `use-session-guard` (resolución de sesión y redirección), `use-session-summary` (sondeo autenticado, aviso y cierre), `use-login-page` (decisión de `?next=`) y `use-home-redirect`. Los componentes y las páginas sólo pintan, así que se leen de un tirón y el formulario de productos de HU-02 reutiliza el molde | Dejar `useForm`, los efectos y las redirecciones dentro de cada componente: funciona con una pantalla, pero el archivo mezcla la mecánica con el marcado y crece hasta que nadie lo lee completo |
+| `react-hook-form` para todos los formularios del Front (decisión del autor) | Centraliza validación, estado de envío y foco del primer campo inválido; con `useState` por campo la validación se duplica en cada formulario nuevo y el foco se resuelve a mano | Escribir la validación a mano con `useState` y `useRef` (lo que hacía la primera versión del formulario de acceso): menos dependencias, pero cada formulario repite el mismo código y se desincroniza |
+| No se agregó un runner de pruebas al Front | La especificación no lo pide y el gate estático (`lint`, `tsc`, `build`) más los escenarios manuales cubren lo verificable aquí | Sumar Vitest o Playwright: otra decisión de infraestructura, no un detalle de esta feature |

@@ -37,8 +37,8 @@ Installed with `specify-cli` 1.4.5, `opencode` integration, extensions `git` + `
 
 | Path | What it is |
 |---|---|
-| `api/` | NestJS 12 (Express), port 3000. Scaffold only. |
-| `front/` | Next.js 16.4 App Router + React 19 + Tailwind 4, expected on port 3001. Scaffold only. |
+| `api/` | NestJS 12 (Express), port **3001**. Catalog, auth and load are implemented. |
+| `front/` | Next.js 16.4 App Router + React 19 + Tailwind 4, port **3000**. Login, session and panel implemented. |
 | `data/productos.csv` | 120 data rows; official business source for the initial load. |
 | `ia/` | Required deliverable (15% of grade): `README.md` + `prompts/`, plus `analisis-y-lineamientos.md` — the developer's private working analysis, kept in the folder but gitignored and never committed. |
 | `.agents/skills/` | 13 version-matched skills (`nestjs-*`, `next-*`) pinned by `skills-lock.json`. |
@@ -51,7 +51,7 @@ Installed with `specify-cli` 1.4.5, `opencode` integration, extensions `git` + `
 cp .env.example .env && docker compose up -d
 docker compose ps                     # db must be (healthy)
 
-# API (from api/) — port 3000
+# API (from api/) — port 3001
 pnpm install
 pnpm start:dev
 pnpm test                             # single file: pnpm test -- app.controller
@@ -60,9 +60,9 @@ pnpm test:e2e
 pnpm lint                             # oxlint --type-aware src/ test/; NOT eslint
 pnpm build
 
-# Front (from front/) — spec expects port 3001
+# Front (from front/) — port 3000
 npm install
-npm run dev -- -p 3001                # `next dev` alone binds 3000 and collides with the API
+npm run dev                           # the script pins -p 3000; the API owns 3001
 npm run lint                          # the script is plain `eslint`, not `next lint`
 npx tsc --noEmit                      # typecheck; no test runner configured
 npm run build
@@ -74,7 +74,18 @@ npm run build
 ## Code style
 
 - **No `/** … */` block comments in code.** No JSDoc headers over a file, a function or a type. Naming and structure carry the intent; an explanation that needs a paragraph belongs in `README.md` ("Supuestos y decisiones") or `ia/README.md`, not in the source.
+- **Async flows use `async`/`await`, never `.then()` chains and never `void promise`.** Inside an effect, declare `async function run()` and call it, so the `active` guard reads top to bottom: `front/hooks/use-session-summary.ts` is the reference. `void` is not a way to silence a floating promise, and `Promise<void>` return types are unrelated to this rule.
 - A single-line `//` comment is allowed only when it prevents a real defect that the code cannot express by itself (a driver quirk, an order that must not change, a value that looks wrong but is right). If you cannot name the defect it prevents, delete the comment.
+
+## File organization
+
+- **One file, one responsibility.** When a module mixes a contract with behaviour, split it: types and constants in a `<subject>-contract.ts`, behaviour in the module that uses them. `front/lib/session-contract.ts` (key, event, `Session`, `SessionRole`, the type guard) versus `front/lib/session.ts` (decode, derive, persist, subscribe) is the reference; so are `front/lib/api-error-contract.ts` and `front/lib/api-result-types.ts`.
+- **A type guard lives next to the union it narrows.** `isSessionRole` sits in `session-contract.ts` because it exists only to turn `unknown` into `SessionRole`; separated, it silently desynchronizes.
+- **Keep the import path stable with a re-export.** The implementation re-exports what it moved (`export type { Session, SessionRole } from './session-contract'`) so every consumer keeps importing from the module it always used.
+- **Group what forms one contract, split what does not.** `ApiErrorCode`, `ApiError` and `MESSAGES: Record<ApiErrorCode, string>` stay together because the record's exhaustiveness is checked against the union. `login()` and `authorizedFetch()` stay together because they share the base URL and the 401 handling.
+- **A helper that wraps one line is noise.** `response.json().catch(() => null)` inline beats a `readPayload()` function used twice. Extract only when the body carries a name worth reading or a rule worth testing once.
+- **`unknown` at every external boundary.** Bodies and stored values are typed `unknown` and narrowed explicitly (`typeof accessToken !== 'string'`), never cast to a shape the server or the browser has not proven.
+- **Map status codes with a table, not a chain.** `classifyResponse` in `front/lib/api-errors.ts` builds `Record<number, () => ApiError>` and falls back through `??`, so the mapping reads as data; thunks are fine at one call per request, hoist them only if the function ever runs in a loop.
 
 ## Constraints that change your approach
 
@@ -82,7 +93,9 @@ npm run build
 - **`ia/` is 15% of the grade.** Every AI-assisted decision needs what was accepted, modified, or rejected and why — not just prompts.
 - **`README.md` must document**: how to run DB/API/front, the initial-load command, the `.env` setup step, test credentials + login example, and a "Supuestos y decisiones" section justifying every deviation.
 - **Spec requirements are intentionally unsafe in places** (Front-supplied `X-Jwt-Secret`, plaintext-readable passwords, non-expiring token, `GET /products/:id/delete`, token in body, raw error detail leaked). Do not silently implement them, and do not silently "fix" them: follow the documented posture and update README/`ia/` when the contract changes.
-- CORS must accept the front origin (`http://localhost:3001`); the API runs on 3000.
+- **Every form in `front/` uses `react-hook-form`** (decision 2026-11-27, applies to any form added later, not only login). Declare the field values as a type, register inputs with `register()`, submit through `handleSubmit()`, and read `formState.errors` / `formState.isSubmitting`. Do not track a field with `useState` per input, and do not read the DOM with `useRef` to validate. `front/components/login-form.tsx` is the reference implementation: local rules return a Spanish message per field, the server error keeps its own `aria-live` region, and `isSubmitting` disables the inputs.
+- **No large logic inside a component.** A component renders; when the state, the effects or the handlers stop fitting on one screen — more than a couple of `useState`, an async submit flow, a subscription, a redirect decision — move them to a custom hook in `front/hooks/` and keep the component presentational. Every screen with logic follows this: `front/hooks/use-login-form.ts` (form state, submit, per-field rules), `use-session-guard.ts` (session resolution and redirect), `use-session-summary.ts` (authenticated probe, notice, logout), `use-login-page.ts` (the `?next=` decision) and `use-home-redirect.ts`. The matching components and pages only render. A hook returns data and callbacks; it never returns JSX.
+- CORS must accept the front origin (`http://localhost:3000`); the API runs on **3001**.
 
 ## CSV data traps (will corrupt the catalog if handled naively)
 
