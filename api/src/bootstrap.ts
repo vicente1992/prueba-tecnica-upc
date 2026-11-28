@@ -8,7 +8,7 @@ export function setupApp(app: INestApplication): void {
 
   app.enableCors({
     origin: parseOrigins(config.get('CORS_ORIGINS', { infer: true })),
-    allowedHeaders: ['Content-Type', 'Authorization', 'X-Jwt-Secret'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     credentials: false,
   });

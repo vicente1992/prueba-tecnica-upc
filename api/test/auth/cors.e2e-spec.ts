@@ -4,7 +4,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createTestApp } from '../fixtures/test-app';
 import { ADMIN, loginToken } from '../fixtures/tokens';
 
-const ALLOWED_ORIGIN = 'http://localhost:3001';
+const ALLOWED_ORIGIN = 'http://localhost:3000';
 const FOREIGN_ORIGIN = 'http://origen-ajeno.example';
 
 describe('CORS con lista blanca', () => {
@@ -47,5 +47,15 @@ describe('CORS con lista blanca', () => {
 
     expect(response.headers['access-control-allow-origin']).toBe(ALLOWED_ORIGIN);
     expect(String(response.headers['access-control-allow-headers'])).toContain('Authorization');
+  });
+
+  it('no habilita la cabecera X-Jwt-Secret: el Front no la envía', async () => {
+    const response = await request(app.getHttpServer())
+      .options('/auth/login')
+      .set('Origin', ALLOWED_ORIGIN)
+      .set('Access-Control-Request-Method', 'POST')
+      .set('Access-Control-Request-Headers', 'x-jwt-secret');
+
+    expect(String(response.headers['access-control-allow-headers'] ?? '')).not.toContain('X-Jwt-Secret');
   });
 });

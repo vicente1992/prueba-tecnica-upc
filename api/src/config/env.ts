@@ -8,10 +8,10 @@ const envSchema = z.object({
       (value) => value.startsWith('postgresql://'),
       'DATABASE_URL debe empezar con postgresql://',
     ),
-  PORT: z.coerce.number().int().positive().default(3000),
+  PORT: z.coerce.number().int().positive().default(3001),
   JWT_SECRET: z.string().min(1, 'JWT_SECRET es obligatoria'),
   JWT_EXPIRES_IN: z.string().min(1).default('8h'),
-  CORS_ORIGINS: z.string().min(1).default('http://localhost:3001'),
+  CORS_ORIGINS: z.string().min(1).default('http://localhost:3000'),
 });
 
 export type Env = z.infer<typeof envSchema>;
