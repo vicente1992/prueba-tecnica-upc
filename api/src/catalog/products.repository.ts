@@ -112,30 +112,33 @@ export class ProductsRepository {
     actor: ProductWriteActor,
   ): Promise<ProductDetail> {
     const write = this.normalizeWrite(input);
-    const current = await this.prisma.product.findUnique({
-      where: { id },
-      select: { id: true },
+
+    return this.prisma.$transaction(async (tx) => {
+      const current = await tx.product.findUnique({
+        where: { id },
+        select: { id: true },
+      });
+
+      if (!current) {
+        throw new ProductWriteError('PRODUCT_NOT_FOUND', 'Producto no encontrado');
+      }
+
+      await this.assertSubcategoryBelongsToCategory(tx, write);
+      await this.assertUpcAvailable(tx, write.upcCode, id);
+
+      await tx.product.update({
+        where: { id },
+        data: {
+          upcCode: write.upcCode,
+          upcDescription: write.upcDescription,
+          subcategoryCode: write.subCategoryCode,
+          updatedDate: new Date(),
+          modifiedBy: actor.username,
+        },
+      });
+
+      return this.readWrittenProduct(tx, id);
     });
-
-    if (!current) {
-      throw new ProductWriteError('PRODUCT_NOT_FOUND', 'Producto no encontrado');
-    }
-
-    await this.assertSubcategoryBelongsToCategory(this.prisma, write);
-    await this.assertUpcAvailable(this.prisma, write.upcCode, id);
-
-    await this.prisma.product.update({
-      where: { id },
-      data: {
-        upcCode: write.upcCode,
-        upcDescription: write.upcDescription,
-        subcategoryCode: write.subCategoryCode,
-        updatedDate: new Date(),
-        modifiedBy: actor.username,
-      },
-    });
-
-    return this.readWrittenProduct(this.prisma, id);
   }
 
   async deleteProduct(id: number): Promise<void> {
