@@ -6,7 +6,7 @@
 
 ## Summary
 
-Exponer el inicio de sesión (`POST /auth/login` con usuario y contraseña en el cuerpo) y proteger todo el catálogo con un guard global, sin tocar el esquema de base de datos: la tabla `users` de la feature 001 ya guarda el hash bcrypt y el rol. La credencial es un JWT HS256 firmado con el `JWT_SECRET` de la API, con el rol incluido y 8 horas de vigencia; la cabecera `X-Jwt-Secret` se acepta y se ignora. La autorización se decide por método: `GET` para ambos roles, cualquier otro método sólo para `admin`. El borrado es `DELETE /products/:id`; la ruta de borrado por enlace del contrato no se implementa.
+Exponer el inicio de sesión (`POST /auth/login` con usuario y contraseña en el cuerpo) y proteger todo el catálogo con un guard global, sin tocar el esquema de base de datos: la tabla `users` de la feature 001 ya guarda el hash bcrypt y el rol. La credencial es un JWT HS256 firmado con el `JWT_SECRET` de la API, con el rol incluido y 8 horas de vigencia; la cabecera `X-Jwt-Secret` no se anuncia en CORS y se ignora si llega. La autorización se decide por método: `GET` para ambos roles, cualquier otro método sólo para `admin`. El borrado es `DELETE /products/:id`; la ruta de borrado por enlace del contrato no se implementa.
 
 Los dos paquetes de primera parte de NestJS 12 resuelven el caso: `@nestjs/authentication` para el guard global, la carga del usuario y la respuesta 401, y un guard propio por método para las escrituras. El secreto configurado tiene 19 bytes y `accessToken.key` exige 32, así que la firma se hace con `@nestjs/jwt` y la verificación se enchufa como `AuthenticationProvider` propio (receta del skill `nestjs-auth`).
 
@@ -26,7 +26,7 @@ Los dos paquetes de primera parte de NestJS 12 resuelven el caso: `@nestjs/authe
 
 **Performance Goals**: login resuelto por debajo de un segundo en local, incluida la comparación bcrypt
 
-**Constraints**: el contrato del enunciado manda en la forma de la respuesta (`{ accessToken }`), el token por `Authorization: Bearer` en consultas y por `token` en el cuerpo de las escrituras. El método del login se desvía a `POST` con cuerpo JSON: la contraseña no puede viajar en una URL, token por `Authorization: Bearer` en consultas y por `token` en el cuerpo de las escrituras. El CORS se desvía: sólo se aceptan los orígenes declarados en `CORS_ORIGINS` (por defecto `http://localhost:3001`)
+**Constraints**: el contrato del enunciado manda en la forma de la respuesta (`{ accessToken }`); la credencial viaja sólo en `Authorization: Bearer` y el campo `token` del cuerpo se ignora (desviación registrada). El método del login se desvía a `POST` con cuerpo JSON: la contraseña no puede viajar en una URL. El CORS se desvía: sólo se aceptan los orígenes declarados en `CORS_ORIGINS` (por defecto `http://localhost:3000`)
 
 **Scale/Scope**: dos cuentas, dos roles, dos permisos; ninguna administración de usuarios
 
@@ -37,7 +37,7 @@ Los dos paquetes de primera parte de NestJS 12 resuelven el caso: `@nestjs/authe
 | Principio | Estado | Evidencia |
 |---|---|---|
 | I. Stack obligatorio e inmutable | PASS | NestJS 12 + PostgreSQL 16 existentes; no se agrega otro runtime ni otro motor |
-| II. Contrato explícito, desviación documentada | PASS | Forma de la respuesta y ubicación de la credencial implementadas tal cual (`{accessToken}`, Bearer y `token` en el cuerpo); las desviaciones —login por `POST` con cuerpo JSON, secreto solo en la API, credencial con 8 h de vigencia, error genérico y CORS con lista blanca— quedan en `spec.md` y se replican en `README.md` e `ia/README.md` |
+| II. Contrato explícito, desviación documentada | PASS | Forma de la respuesta implementada tal cual (`{accessToken}`); las desviaciones —login por `POST` con cuerpo JSON, credencial sólo en `Authorization: Bearer`, secreto solo en la API, credencial con 8 h de vigencia, error genérico y CORS con lista blanca— quedan en `spec.md` y se replican en `README.md` e `ia/README.md` |
 | III. Integridad del catálogo y del UPC | PASS | No se modifica el esquema ni la carga; el rol se lee de la misma tabla `users` |
 | IV. Autorización en el servidor | PASS | Guard global en la API, permisos verificados contra el rol almacenado, 401 sin credencial y 403 sin permiso |
 | V. Trabajo incremental y documentación de IA | PASS | Entrega en unidades de trabajo con pruebas y documentación; las decisiones de IA se registran en `ia/README.md` |
@@ -70,7 +70,7 @@ api/src/
 │   ├── auth.controller.ts          # POST /auth/login, @Public()
 │   ├── auth.service.ts             # verificación de contraseña y emisión de la credencial
 │   ├── jwt-authentication.provider.ts
-│   ├── login-body.ts               # esquema Zod del cuerpo
+│   ├── login.dto.ts                # DTO class-validator del cuerpo
 │   └── auth.types.ts               # AuthenticatedUser y claims de la credencial
 ├── authorization/
 │   ├── authorization.module.ts     # AuthorizationModule con las políticas

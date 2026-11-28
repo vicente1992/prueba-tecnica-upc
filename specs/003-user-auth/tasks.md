@@ -25,7 +25,7 @@ Monorepo con dos apps independientes. Todo el trabajo de esta feature ocurre en 
 - [X] T002 [P] Agregar `vitest@5.1.2` y `supertest` como dependencias de desarrollo en `api/package.json`
 - [X] T003 Crear `api/vitest.config.ts` (unitarias, `globals: true`) y `api/vitest.e2e.config.ts` (suites `**/*.e2e-spec.ts`, ejecución en serie) y cambiar los scripts `test`/`test:e2e` a `vitest run` en `api/package.json`
 - [X] T004 Migrar las 29 pruebas existentes a Vitest: borrar `api/jest.config.ts` y `api/test/jest-e2e.json`, quitar Jest/ts-jest de `api/package.json` y verificar que `api/test/catalog/*.spec.ts` y `api/test/database/*.spec.ts` siguen verdes sin cambios de lógica
-- [X] T005 [P] Validar `JWT_EXPIRES_IN` (default `8h`) y `CORS_ORIGINS` (lista separada por comas, default `http://localhost:3001`) con Zod en `api/src/config/env.ts`, exponiendo los tipos en `Env`
+- [X] T005 [P] Validar `JWT_EXPIRES_IN` (default `8h`) y `CORS_ORIGINS` (lista separada por comas, default `http://localhost:3000`) con Zod en `api/src/config/env.ts`, exponiendo los tipos en `Env`
 - [X] T006 [P] Documentar `CORS_ORIGINS` en `api/.env.example` y agregar el valor por defecto en `api/.env`
 
 ## Phase 2: Foundational (bloquea todas las historias)
@@ -72,7 +72,7 @@ Monorepo con dos apps independientes. Todo el trabajo de esta feature ocurre en 
 - [X] T025 [US3] Crear el controlador de sonda `api/test/fixtures/probe.controller.ts` con una ruta `GET` y una `DELETE` sobre el mismo recurso, montado sólo en el módulo de pruebas, para observar el guard por método
 - [X] T026 [US3] Escribir la suite HTTP `api/test/auth/permissions.e2e-spec.ts`: `manager` recibe 403 en la ruta de escritura y 200 en la de lectura, `admin` recibe 200 en ambas, y una escritura rechazada no altera `products`
 - [X] T027 [US3] Agregar a `api/test/auth/permissions.e2e-spec.ts` el caso de `DELETE` con sesión `manager`: 403 y el registro intacto; y que `GET /products/:id/delete` responda 404
-- [X] T028 [US3] Escribir la suite HTTP `api/test/auth/cors.e2e-spec.ts`: un origen de `CORS_ORIGINS` recibe `Access-Control-Allow-Origin`, un origen ajeno no lo recibe, y el preflight acepta `Authorization` y `X-Jwt-Secret`
+- [X] T028 [US3] Escribir la suite HTTP `api/test/auth/cors.e2e-spec.ts`: un origen de `CORS_ORIGINS` recibe `Access-Control-Allow-Origin`, un origen ajeno no lo recibe, y el preflight acepta `Authorization` y no anuncia `X-Jwt-Secret`
 
 ## Phase 6: User Story 4 — Sesión persistente y cierre (P2)
 

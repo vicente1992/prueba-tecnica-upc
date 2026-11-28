@@ -1,6 +1,6 @@
 # Contrato: autorización de rutas
 
-**Feature**: `003-user-auth` | **Base**: `http://localhost:3000`
+**Feature**: `003-user-auth` | **Base**: `http://localhost:3001`
 
 ## Matriz de permisos
 
@@ -24,7 +24,7 @@ En esta feature sólo existen `POST /auth/login` (público) y las rutas protegid
 | Operación | Cómo viaja |
 |---|---|
 | Consultas (`GET`) | `Authorization: Bearer <accessToken>` |
-| Creaciones, ediciones y borrados | Campo `token` en el cuerpo, junto a los datos del producto |
+| Creaciones, ediciones y borrados | Cabecera `Authorization: Bearer`, igual que en las consultas. El campo `token` del cuerpo que pide el enunciado se ignora |
 
 Si una petición trae credencial en los dos lugares y no coinciden, se rechaza con 401.
 

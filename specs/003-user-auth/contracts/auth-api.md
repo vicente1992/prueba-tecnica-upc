@@ -1,6 +1,6 @@
 # Contrato: API de autenticación
 
-**Feature**: `003-user-auth` | **Base**: `http://localhost:3000`
+**Feature**: `003-user-auth` | **Base**: `http://localhost:3001`
 
 ## POST /auth/login
 
@@ -60,7 +60,7 @@ No hay diferencia de mensaje ni de tiempo perceptible entre usuario inexistente 
 ### Notas de contrato
 
 - El cliente **no envía** `X-Jwt-Secret`: el secreto de firma vive sólo en la API. Si una herramienta externa la manda, la API la ignora y la respuesta no cambia.
-- CORS: sólo los orígenes de `CORS_ORIGINS` (por defecto `http://localhost:3001`), con `Authorization`, `Content-Type` y `X-Jwt-Secret` permitidos y `credentials: false`. Un origen fuera de la lista no recibe los encabezados de CORS.
+- CORS: sólo los orígenes de `CORS_ORIGINS` (por defecto `http://localhost:3000`), con `Authorization` y `Content-Type` permitidos y `credentials: false`. La cabecera `X-Jwt-Secret` no se anuncia: el Front no la envía. Un origen fuera de la lista no recibe los encabezados de CORS.
 - El servidor no registra el cuerpo del login en ningún log.
 
 ## GET /auth/login

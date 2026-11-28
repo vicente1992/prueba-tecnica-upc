@@ -32,5 +32,5 @@
 ## Notes
 
 - Validación 2026-11-27: 16/16. Sin marcadores pendientes.
-- FR-002, FR-004, FR-005, FR-006 y FR-009 reproducen requisitos del enunciado que contradicen la práctica recomendada (secreto enviado por el cliente, credencial sin expiración, mensaje que distingue usuario inexistente de contraseña incorrecta, credencial en el cuerpo). Se implementan tal cual y el riesgo queda documentado en el README y en `ia/README.md`, según el Principio II de la constitución.
+- FR-002, FR-004, FR-005 y FR-006 reproducen requisitos del enunciado que contradicen la práctica recomendada (secreto enviado por el cliente, credencial sin expiración, mensaje que distingue usuario inexistente de contraseña incorrecta); se desvían o se atenúan con el riesgo documentado en el README y en `ia/README.md`, según el Principio II de la constitución. **FR-009** es una desviación explícita: el enunciado pide el `token` en el cuerpo y esta entrega acepta la credencial sólo en `Authorization: Bearer` (decisión del autor, `ia/README.md`).
 - El alcance de las pantallas de acceso y cierre de sesión está declarado en Assumptions: esta entrega fija el contrato de sesión del servidor; la pantalla llega con el Front.

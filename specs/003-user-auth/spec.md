@@ -16,6 +16,7 @@
 - Q: ¿Quién aporta el secreto que firma la credencial? → A: Solo la API: lo toma de su propia configuración y la cabecera `X-Jwt-Secret` se acepta pero se ignora.
 - Q: ¿La credencial expira? → A: Sí, expira según la configuración del servidor (8 horas por defecto); el enunciado pedía que no expirara y esta entrega se desvía a propósito para que una credencial robada no sirva para siempre.
 - Q: ¿Dónde guarda el cliente la credencial? → A: Solo en el almacenamiento local del navegador; no hay secreto en el cliente ni en variables de entorno, y la credencial nunca se guarda en una.
+- Q: ¿Dónde viaja la credencial en las escrituras? → A: Sólo en `Authorization: Bearer`. El enunciado pide además el campo `token` en el cuerpo; el servidor lo ignora porque una segunda copia de la credencial termina en logs, proxies y capturas del cuerpo. La desviación se registra en `README.md` (punto 15) e `ia/README.md`.
 - Q: ¿Con qué método HTTP se inicia sesión? → A: Con `POST` y usuario/contraseña en el cuerpo JSON. El enunciado lo define como `GET` con query string; esta entrega se desvía a propósito porque una contraseña en la URL queda registrada en el navegador, en los logs y en cualquier intermediario. El `GET` responde 404 y la desviación se registra en `README.md` e `ia/README.md`.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -89,7 +90,7 @@ Como usuario autenticado, quiero conservar mi sesión al recargar y poder cerrar
 
 ### Edge Cases
 
-- Credencial enviada en la consulta y también en el cuerpo: la operación se resuelve con la credencial válida; si las dos difieren, se rechaza.
+- Credencial enviada además en el cuerpo o en la consulta: se ignora. Sólo cuenta la cabecera `Authorization: Bearer`; sin ella la operación responde 401 aunque el cuerpo traiga un `token` válido.
 - Credencial de un usuario que fue eliminado o cambió de rol después de emitirse: el rol vigente es el de la base, no el de la credencial.
 - Rol desconocido dentro de una credencial por lo demás válida: se rechaza con 401.
 - Cabecera `X-Jwt-Secret` presente, ausente o con un valor arbitrario: no cambia el resultado; la API firma con su propio secreto y no lee esa cabecera.
@@ -111,14 +112,14 @@ Como usuario autenticado, quiero conservar mi sesión al recargar y poder cerrar
 - **FR-006**: Con credenciales incorrectas —usuario inexistente o contraseña equivocada— el sistema DEBE responder 401 con un mensaje genérico e idéntico de credenciales inválidas, sin revelar cuál de los datos falló ni si el usuario existe.
 - **FR-007**: Toda petición a productos y categorías DEBE exigir una credencial válida. Sin credencial o con una inválida, la respuesta DEBE ser 401 y no DEBE incluir datos del catálogo.
 - **FR-008**: En las consultas, la credencial DEBE viajar en la cabecera `Authorization: Bearer`.
-- **FR-009**: En crear, editar y eliminar, la credencial DEBE viajar en el cuerpo de la petición en el campo `token`, junto con los demás campos.
+- **FR-009**: La credencial DEBE viajar sólo en la cabecera `Authorization: Bearer`, en cualquier método y endpoint. El campo `token` en el cuerpo que pide el enunciado NO se lee: el servidor lo ignora si llega.
 - **FR-010**: El rol de administración DEBE poder consultar, crear, editar y eliminar. El rol de consulta DEBE poder únicamente consultar: toda petición cuyo método no sea `GET` DEBE responder 403 sin alterar el catálogo. El borrado es `DELETE /products/:id`; un borrado por enlace con `GET` no existe.
 - **FR-011**: La autorización DEBE resolverse contra el rol registrado para el usuario, no contra un valor que el cliente pueda declarar por su cuenta.
 - **FR-012**: La credencial DEBE validarse con el secreto de la configuración de la API; una credencial firmada con cualquier otro secreto se considera inválida y la petición responde 401.
 - **FR-013**: Las contraseñas DEBEN compararse contra el valor almacenado por el sistema; en ningún caso la contraseña en texto plano se guarda ni se devuelve.
 - **FR-014**: El cliente DEBE conservar la credencial en el almacenamiento local del navegador y enviarla en cada petición. No DEBE contener ni enviar el secreto de firma, y la credencial NUNCA se guarda en variables de entorno.
 - **FR-015**: Cerrar sesión DEBE descartar la credencial y devolver al usuario a la pantalla de acceso.
-- **FR-016**: El sistema DEBE aceptar peticiones solo desde los orígenes de una lista blanca configurable (`CORS_ORIGINS`, por defecto el origen del Front en `http://localhost:3001`). Un origen fuera de la lista no recibe permiso de CORS.
+- **FR-016**: El sistema DEBE aceptar peticiones solo desde los orígenes de una lista blanca configurable (`CORS_ORIGINS`, por defecto el origen del Front en `http://localhost:3000`). Un origen fuera de la lista no recibe permiso de CORS.
 - **FR-017**: Los errores de autenticación y autorización DEBEN explicar el motivo al usuario sin exponer el hash almacenado ni datos internos del usuario.
 
 ### Key Entities
