@@ -30,7 +30,7 @@ export function DeleteProductDialog({
         }
         onCancel();
       }}
-      className="w-full max-w-md rounded-lg border border-zinc-300 bg-white p-0 text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
+      className="m-auto w-full max-w-md rounded-lg border border-zinc-300 bg-white p-0 text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
     >
       <div className="flex flex-col gap-4 p-6">
         <h2 className="text-xl font-semibold">Eliminar producto</h2>

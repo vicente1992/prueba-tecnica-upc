@@ -61,7 +61,7 @@ export function ProductFormModal({
         }
         close();
       }}
-      className="w-full max-w-lg rounded-lg border border-zinc-300 bg-white p-0 text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
+      className="m-auto w-full max-w-lg rounded-lg border border-zinc-300 bg-white p-0 text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
     >
       <form onSubmit={submit} noValidate className="flex flex-col gap-4 p-6">
         <div className="flex flex-col gap-1">
