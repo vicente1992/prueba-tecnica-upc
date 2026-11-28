@@ -1,20 +1,13 @@
 import { NotFoundException } from '@nestjs/common';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import {
-  findProductById,
-  listProducts,
-} from '../../src/catalog/queries/catalog-queries';
-import type { ProductDetail, ProductListItem } from '../../src/catalog/catalog-contract';
+import type { Mock } from 'vitest';
+import type {
+  ProductDetail,
+  ProductListItem,
+} from '../../src/catalog/catalog-contract';
+import type { ProductsRepository } from '../../src/catalog/products.repository';
 import { PRODUCT_NOT_FOUND_BODY } from '../../src/common/error-bodies';
 import { ProductsService } from '../../src/products/products.service';
-import type { PrismaService } from '../../src/prisma/prisma.service';
-
-vi.mock('../../src/catalog/queries/catalog-queries', () => ({
-  listProducts: vi.fn(),
-  findProductById: vi.fn(),
-}));
-
-const prisma = {} as PrismaService;
 
 const item: ProductListItem = {
   id: 46,
@@ -34,28 +27,45 @@ const detail: ProductDetail = {
   modifiedBy: 'carga-inicial',
 };
 
+type StubbedRepository = {
+  listProducts: Mock<ProductsRepository['listProducts']>;
+  findProductById: Mock<ProductsRepository['findProductById']>;
+};
+
+function createRepository(): StubbedRepository {
+  return {
+    listProducts: vi.fn<ProductsRepository['listProducts']>(),
+    findProductById: vi.fn<ProductsRepository['findProductById']>(),
+  };
+}
+
 describe('ProductsService', () => {
+  let repository: StubbedRepository;
+
   beforeEach(() => {
-    vi.mocked(listProducts).mockReset();
-    vi.mocked(findProductById).mockReset();
+    repository = createRepository();
   });
+
+  function createService(): ProductsService {
+    return new ProductsService(repository as ProductsRepository);
+  }
 
   it('devuelve un arreglo vacío cuando el catálogo no tiene productos', async () => {
-    vi.mocked(listProducts).mockResolvedValueOnce([]);
+    repository.listProducts.mockResolvedValueOnce([]);
 
-    await expect(new ProductsService(prisma).listProducts()).resolves.toEqual([]);
+    await expect(createService().listProducts()).resolves.toEqual([]);
   });
 
-  it('entrega la lista de la consulta sin transformarla', async () => {
-    vi.mocked(listProducts).mockResolvedValueOnce([item]);
+  it('entrega la lista del repositorio sin transformarla', async () => {
+    repository.listProducts.mockResolvedValueOnce([item]);
 
-    await expect(new ProductsService(prisma).listProducts()).resolves.toEqual([item]);
+    await expect(createService().listProducts()).resolves.toEqual([item]);
   });
 
   it('responde producto no encontrado cuando el identificador no existe', async () => {
-    vi.mocked(findProductById).mockResolvedValueOnce(null);
+    repository.findProductById.mockResolvedValueOnce(null);
 
-    const failure = await new ProductsService(prisma)
+    const failure = await createService()
       .getProduct(999999)
       .catch((error: unknown) => error);
 
@@ -63,15 +73,13 @@ describe('ProductsService', () => {
     expect((failure as NotFoundException).getResponse()).toEqual(
       PRODUCT_NOT_FOUND_BODY,
     );
-    expect(findProductById).toHaveBeenCalledWith(prisma, 999999);
+    expect(repository.findProductById).toHaveBeenCalledWith(999999);
   });
 
   it('devuelve el producto cuando existe', async () => {
-    vi.mocked(findProductById).mockResolvedValueOnce(detail);
+    repository.findProductById.mockResolvedValueOnce(detail);
 
-    await expect(new ProductsService(prisma).getProduct(46)).resolves.toEqual(
-      detail,
-    );
-    expect(findProductById).toHaveBeenCalledWith(prisma, 46);
+    await expect(createService().getProduct(46)).resolves.toEqual(detail);
+    expect(repository.findProductById).toHaveBeenCalledWith(46);
   });
 });

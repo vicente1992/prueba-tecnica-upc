@@ -4,14 +4,12 @@ import { PrismaPg } from '@prisma/adapter-pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { loadCatalog } from '../../src/catalog/load/catalog-loader';
 import {
-  createProduct,
-  updateProduct,
-} from '../../src/catalog/writes/product-writes';
-import {
   ProductWriteError,
   type ProductWriteActor,
 } from '../../src/catalog/catalog-contract';
+import { ProductsRepository } from '../../src/catalog/products.repository';
 import { PrismaClient } from '../../src/generated/prisma/client';
+import type { PrismaService } from '../../src/prisma/prisma.service';
 import {
   LEADING_ZERO_UPC,
   productWriteBody,
@@ -31,6 +29,8 @@ if (!connectionString) {
 const prisma = new PrismaClient({
   adapter: new PrismaPg({ connectionString }),
 });
+
+const products = new ProductsRepository(prisma as unknown as PrismaService);
 
 async function captureError(promise: Promise<unknown>): Promise<unknown> {
   return promise.catch((error: unknown) => error);
@@ -53,7 +53,7 @@ describe('createProduct', () => {
       upcDescription: 'Bebida energética 500 ml',
     });
 
-    const product = await createProduct(prisma, body, ADMIN_ACTOR);
+    const product = await products.createProduct(body, ADMIN_ACTOR);
 
     expect(product.id).toBeGreaterThan(0);
     expect(product.upcCode).toBe(body.upcCode);
@@ -76,8 +76,7 @@ describe('createProduct', () => {
   });
 
   it('conserva el cero inicial del UPC como texto', async () => {
-    const product = await createProduct(
-      prisma,
+    const product = await products.createProduct(
       productWriteBody({ upcCode: LEADING_ZERO_UPC }),
       ADMIN_ACTOR,
     );
@@ -94,8 +93,7 @@ describe('createProduct', () => {
   it('guarda la descripción vacía como null', async () => {
     const upcCode = testUpc(2);
 
-    const product = await createProduct(
-      prisma,
+    const product = await products.createProduct(
       { upcCode, upcDescription: '', categoryCode: 'BEB', subCategoryCode: 'BEB-JUG' },
       ADMIN_ACTOR,
     );
@@ -104,8 +102,7 @@ describe('createProduct', () => {
   });
 
   it('normaliza los códigos de categoría y subcategoría', async () => {
-    const product = await createProduct(
-      prisma,
+    const product = await products.createProduct(
       {
         upcCode: testUpc(3),
         categoryCode: '  beb ',
@@ -121,8 +118,7 @@ describe('createProduct', () => {
   it('rechaza una subcategoría inexistente', async () => {
     const before = await prisma.product.count();
     const failure = await captureError(
-      createProduct(
-        prisma,
+      products.createProduct(
         productWriteBody({ upcCode: testUpc(4), subCategoryCode: 'NO-EXISTE' }),
         ADMIN_ACTOR,
       ),
@@ -135,8 +131,7 @@ describe('createProduct', () => {
 
   it('rechaza una subcategoría que pertenece a otra categoría', async () => {
     const failure = await captureError(
-      createProduct(
-        prisma,
+      products.createProduct(
         productWriteBody({
           upcCode: testUpc(5),
           categoryCode: 'LIM',
@@ -152,12 +147,11 @@ describe('createProduct', () => {
 
   it('rechaza un UPC ya registrado sin escribir una segunda fila', async () => {
     const upcCode = testUpc(6);
-    await createProduct(prisma, productWriteBody({ upcCode }), ADMIN_ACTOR);
+    await products.createProduct(productWriteBody({ upcCode }), ADMIN_ACTOR);
     const before = await prisma.product.count();
 
     const failure = await captureError(
-      createProduct(
-        prisma,
+      products.createProduct(
         productWriteBody({ upcCode, upcDescription: 'Otro' }),
         ADMIN_ACTOR,
       ),
@@ -172,16 +166,14 @@ describe('createProduct', () => {
 describe('updateProduct', () => {
   it('refresca updatedDate y modifiedBy y conserva la auditoría de alta', async () => {
     const upcCode = testUpc(7);
-    const created = await createProduct(
-      prisma,
+    const created = await products.createProduct(
       productWriteBody({ upcCode, upcDescription: 'Descripción original' }),
       ADMIN_ACTOR,
     );
 
     await new Promise((resolve) => setTimeout(resolve, 1100));
 
-    const updated = await updateProduct(
-      prisma,
+    const updated = await products.updateProduct(
       created.id,
       productWriteBody({ upcCode, upcDescription: 'Descripción actualizada' }),
       { username: 'editor@prueba.local' },
@@ -198,14 +190,12 @@ describe('updateProduct', () => {
 
   it('acepta el mismo UPC del producto editado', async () => {
     const upcCode = testUpc(8);
-    const created = await createProduct(
-      prisma,
+    const created = await products.createProduct(
       productWriteBody({ upcCode }),
       ADMIN_ACTOR,
     );
 
-    const updated = await updateProduct(
-      prisma,
+    const updated = await products.updateProduct(
       created.id,
       productWriteBody({ upcCode, upcDescription: 'Mismo UPC' }),
       ADMIN_ACTOR,
@@ -217,16 +207,14 @@ describe('updateProduct', () => {
 
   it('rechaza un UPC que pertenece a otro producto', async () => {
     const otherUpc = testUpc(9);
-    await createProduct(prisma, productWriteBody({ upcCode: otherUpc }), ADMIN_ACTOR);
-    const created = await createProduct(
-      prisma,
+    await products.createProduct(productWriteBody({ upcCode: otherUpc }), ADMIN_ACTOR);
+    const created = await products.createProduct(
       productWriteBody({ upcCode: testUpc(10) }),
       ADMIN_ACTOR,
     );
 
     const failure = await captureError(
-      updateProduct(
-        prisma,
+      products.updateProduct(
         created.id,
         productWriteBody({ upcCode: otherUpc }),
         ADMIN_ACTOR,
@@ -239,7 +227,7 @@ describe('updateProduct', () => {
 
   it('rechaza un producto inexistente', async () => {
     const failure = await captureError(
-      updateProduct(prisma, 999_999, productWriteBody({ upcCode: testUpc(11) }), ADMIN_ACTOR),
+      products.updateProduct(999_999, productWriteBody({ upcCode: testUpc(11) }), ADMIN_ACTOR),
     );
 
     expect(failure).toBeInstanceOf(ProductWriteError);

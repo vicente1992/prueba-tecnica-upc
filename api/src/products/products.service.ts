@@ -13,21 +13,12 @@ import {
   type ProductWriteErrorCode,
   type ProductWriteInput,
 } from '../catalog/catalog-contract';
-import {
-  findProductById,
-  listProducts as listProductRows,
-} from '../catalog/queries/catalog-queries';
-import {
-  createProduct as createProductRow,
-  deleteProduct as deleteProductRow,
-  updateProduct as updateProductRow,
-} from '../catalog/writes/product-writes';
+import { ProductsRepository } from '../catalog/products.repository';
 import {
   INVALID_CATEGORY_COMBINATION_BODY,
   PRODUCT_NOT_FOUND_BODY,
   UPC_ALREADY_EXISTS_BODY,
 } from '../common/error-bodies';
-import { PrismaService } from '../prisma/prisma.service';
 
 const WRITE_EXCEPTIONS: Record<ProductWriteErrorCode, () => HttpException> = {
   INVALID_CATEGORY_COMBINATION: () =>
@@ -38,14 +29,14 @@ const WRITE_EXCEPTIONS: Record<ProductWriteErrorCode, () => HttpException> = {
 
 @Injectable()
 export class ProductsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly products: ProductsRepository) {}
 
   listProducts(): Promise<ProductListItem[]> {
-    return listProductRows(this.prisma);
+    return this.products.listProducts();
   }
 
   async getProduct(id: number): Promise<ProductDetail> {
-    const product = await findProductById(this.prisma, id);
+    const product = await this.products.findProductById(id);
 
     if (!product) {
       throw new NotFoundException(PRODUCT_NOT_FOUND_BODY);
@@ -58,7 +49,7 @@ export class ProductsService {
     input: ProductWriteInput,
     actor: ProductWriteActor,
   ): Promise<ProductDetail> {
-    return this.write(() => createProductRow(this.prisma, input, actor));
+    return this.write(() => this.products.createProduct(input, actor));
   }
 
   async updateProduct(
@@ -66,11 +57,11 @@ export class ProductsService {
     input: ProductWriteInput,
     actor: ProductWriteActor,
   ): Promise<ProductDetail> {
-    return this.write(() => updateProductRow(this.prisma, id, input, actor));
+    return this.write(() => this.products.updateProduct(id, input, actor));
   }
 
   async deleteProduct(id: number): Promise<void> {
-    return this.write(() => deleteProductRow(this.prisma, id));
+    return this.write(() => this.products.deleteProduct(id));
   }
 
   private async write<T>(operation: () => Promise<T>): Promise<T> {
