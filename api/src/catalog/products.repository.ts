@@ -1,5 +1,4 @@
 import { Injectable } from '@nestjs/common';
-import { toIsoUtc } from '../common/iso-date';
 import type { PrismaClient } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { normalizeCode } from './catalog-code';
@@ -14,7 +13,9 @@ import {
 import {
   PRODUCT_DETAIL_SELECTION,
   PRODUCT_ITEM_SELECTION,
+  PRODUCT_SUMMARY_SELECTION,
   toProductListItem,
+  toProductSummary,
 } from './product-mapper';
 
 type ProductClient = Pick<PrismaClient, 'product' | 'subcategory'>;
@@ -49,39 +50,10 @@ export class ProductsRepository {
     const products = await this.prisma.product.findMany({
       where: { subcategoryCode: normalizeCode(subcategoryCode) },
       orderBy: { upcCode: 'asc' },
-      select: {
-        upcCode: true,
-        upcDescription: true,
-        subcategoryCode: true,
-        dateAdded: true,
-        updatedDate: true,
-        addedBy: true,
-        modifiedBy: true,
-        subcategory: { select: { categoryCode: true } },
-      },
+      select: PRODUCT_SUMMARY_SELECTION,
     });
 
-    return products.map(
-      ({
-        upcCode,
-        upcDescription,
-        subcategoryCode,
-        addedBy,
-        modifiedBy,
-        subcategory,
-        dateAdded,
-        updatedDate,
-      }) => ({
-        upcCode,
-        upcDescription,
-        subcategoryCode,
-        addedBy,
-        modifiedBy,
-        categoryCode: subcategory.categoryCode,
-        dateAdded: toIsoUtc(dateAdded),
-        updatedDate: toIsoUtc(updatedDate),
-      }),
-    );
+    return products.map(toProductSummary);
   }
 
   async createProduct(

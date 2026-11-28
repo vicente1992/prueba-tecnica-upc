@@ -1,6 +1,6 @@
 import type { Prisma } from '../generated/prisma/client';
 import { toIsoUtc } from '../common/iso-date';
-import type { ProductListItem } from './catalog-contract';
+import type { ProductListItem, ProductSummary } from './catalog-contract';
 
 export const PRODUCT_ITEM_SELECTION = {
   id: true,
@@ -24,8 +24,23 @@ export const PRODUCT_DETAIL_SELECTION = {
   modifiedBy: true,
 } as const;
 
+export const PRODUCT_SUMMARY_SELECTION = {
+  upcCode: true,
+  upcDescription: true,
+  subcategoryCode: true,
+  dateAdded: true,
+  updatedDate: true,
+  addedBy: true,
+  modifiedBy: true,
+  subcategory: { select: { categoryCode: true } },
+} as const;
+
 export type ProductItemRow = Prisma.ProductGetPayload<{
   select: typeof PRODUCT_ITEM_SELECTION;
+}>;
+
+export type ProductSummaryRow = Prisma.ProductGetPayload<{
+  select: typeof PRODUCT_SUMMARY_SELECTION;
 }>;
 
 export function toProductListItem(row: ProductItemRow): ProductListItem {
@@ -37,6 +52,19 @@ export function toProductListItem(row: ProductItemRow): ProductListItem {
     categoryName: row.subcategory.category.name,
     subcategoryCode: row.subcategoryCode,
     subcategoryName: row.subcategory.name,
+    dateAdded: toIsoUtc(row.dateAdded),
+    updatedDate: toIsoUtc(row.updatedDate),
+  };
+}
+
+export function toProductSummary(row: ProductSummaryRow): ProductSummary {
+  return {
+    upcCode: row.upcCode,
+    upcDescription: row.upcDescription,
+    subcategoryCode: row.subcategoryCode,
+    addedBy: row.addedBy,
+    modifiedBy: row.modifiedBy,
+    categoryCode: row.subcategory.categoryCode,
     dateAdded: toIsoUtc(row.dateAdded),
     updatedDate: toIsoUtc(row.updatedDate),
   };
