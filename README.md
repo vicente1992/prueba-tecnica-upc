@@ -135,6 +135,23 @@ El cliente **no envía** `X-Jwt-Secret`: el secreto vive solo en la API y la cab
 - La sesión vive en el `localStorage` del navegador. Cerrar sesión descarta la credencial; no hay endpoint de logout porque no hay estado en el servidor.
 - CORS acepta solo los orígenes de `CORS_ORIGINS` (por defecto `http://localhost:3000`). Para probar desde otro origen, se agrega a `api/.env`.
 
+### Rutas de productos y categorías
+
+| Ruta | Roles | Respuesta |
+|---|---|---|
+| `GET /products` | `admin`, `manager` | `200` con la lista completa, ordenada por id |
+| `GET /products/:id` | `admin`, `manager` | `200` con el detalle; `404` si no existe |
+| `POST /products` | `admin` | `201` con el producto creado |
+| `PUT /products/:id` | `admin` | `200` con el producto actualizado |
+| `PATCH /products/:id` | `admin` | `200`; acepta el mismo cuerpo completo que `PUT` |
+| `DELETE /products/:id` | `admin` | `204` sin cuerpo; `404` si no existe |
+| `GET /categories` | `admin`, `manager` | `200` con el código, el nombre y cuántas subcategorías tiene cada categoría |
+| `GET /categories/:categoryCode/subcategories` | `admin`, `manager` | `200` con las subcategorías de esa categoría; un código inexistente responde `[]` |
+
+El cuerpo de escritura lleva `upcCode` (12 dígitos), `upcDescription` (opcional, vacío se guarda como `NULL`), `categoryCode` y `subCategoryCode` (los nombres del enunciado). La respuesta usa `subcategoryCode`, el nombre que ya tenía la lista desde la feature 005: la asimetría es sólo de nombres, el valor es el mismo. El `ValidationPipe` global descarta cualquier otro campo, así que `dateAdded`, `updatedDate`, `addedBy`, `modifiedBy` y `token` se ignoran si llegan.
+
+Un cuerpo inválido responde `400` con el detalle de cada campo y nombra el que falta; una subcategoría que no pertenece a la categoría indicada responde `400` con `INVALID_CATEGORY_COMBINATION`; un UPC repetido responde `409` con `UPC_ALREADY_EXISTS` y el catálogo no cambia. La administración de categorías y subcategorías queda fuera de alcance: esas rutas sólo leen.
+
 ## 3. Front (Next.js)
 
 ```bash
@@ -154,17 +171,19 @@ El Front ocupa el 3000; la API escucha en 3001 (`PORT` en `api/.env`). Cambiar e
 |---|---|
 | `/login` | Formulario con usuario y contraseña. Un error de credenciales muestra el mismo mensaje para usuario inexistente y contraseña incorrecta; un cuerpo inválido muestra el detalle del campo. |
 | `/panel` | Área privada: usuario, rol y la comprobación de que una petición autenticada al API responde. Sin credencial redirige a `/login`. |
-| `/products` | Catálogo de sólo lectura con UPC, descripción, categoría, subcategoría, fecha de alta y fecha de modificación, una fila por producto y un enlace al detalle. Sin credencial redirige a `/login?next=%2Fproducts`. |
+| `/products` | Catálogo con UPC, descripción, categoría, subcategoría, fecha de alta y fecha de modificación, una fila por producto y un enlace al detalle. Un `admin` además crea desde un modal en la misma pantalla, edita en ese mismo modal y elimina con confirmación. Sin credencial redirige a `/login?next=%2Fproducts`. |
 | `/products/:id` | Detalle con todos los campos del producto, incluidos los códigos de categoría y subcategoría y quién lo creó y modificó. Un identificador inexistente muestra `No encontramos ese producto.`, no un error del servidor. |
 | Cerrar sesión | Descarta la credencial con `router.replace`, así el botón de retroceso no vuelve al panel. El cierre se propaga a las demás pestañas abiertas. |
 
-Los permisos se ven en `/panel`: `admin` con las acciones de escritura habilitadas, `manager` con ellas deshabilitadas y la explicación de que el servidor respondería `403`. Es información de interfaz: la decisión la toma la API en cada petición. Las rutas reales de escritura llegan con HU-02.
+Los permisos se ven en `/panel`: `admin` con las acciones de escritura habilitadas, `manager` con ellas deshabilitadas y la explicación de que el servidor respondería `403`. Es información de interfaz: la decisión la toma la API en cada petición. En `/products`, un `manager` no ve ni el botón de alta ni los controles de cada fila; las escrituras le responden `403`.
 
-### HU-04: criterio verificado y criterio diferido
+### HU-02 y HU-04: escritura real y criterio verificado
 
-El catálogo de sólo lectura cumple los criterios 1, 2 y 3 de HU-04: la lista muestra las seis columnas pedidas, el detalle muestra toda la información y un `manager` no encuentra en pantalla ninguna opción de crear, editar ni eliminar.
+La lista de `/products` cubre los criterios 1 a 3 de HU-04 y el 1 de HU-02: las seis columnas pedidas, el detalle completo y un `manager` sin opciones de crear, editar ni eliminar.
 
-El criterio 4 —un `manager` que intenta escribir por la API recibe `403`— **ya está implementado y probado** desde la feature 003: la guarda global autoriza por método HTTP y la suite `api/test/auth/permissions.e2e-spec.ts` lo demuestra contra una ruta de sondeo. Sin embargo, hoy el API no expone rutas de escritura de productos: un `POST /products` de un `manager` responde `404`, no `403`, porque la ruta todavía no existe. En cuanto HU-02 registre esas rutas, la misma guarda las cubre sin cambios y el `403` pasa a ser observable. La decisión y su secuencia quedan registradas en `ia/README.md`.
+El criterio 4 de HU-04 —un `manager` que intenta escribir recibe `403`— ahora es observable contra las rutas reales: la guarda global autoriza por método HTTP, así que `POST`, `PUT`, `PATCH` y `DELETE /products*` quedan protegidos sin anotarlos uno por uno. La matriz de autorización se prueba en `api/test/products/products-write.e2e-spec.ts`.
+
+El formulario de alta y edición es un modal sobre la misma pantalla de listado, no una ruta aparte. Pide sólo `upcCode`, `upcDescription`, `categoryCode` y `subCategoryCode`; las fechas y los usuarios de auditoría los fija el servidor. El modal ofrece las categorías existentes y, al elegir una, sus subcategorías; cambiar de categoría limpia la subcategoría elegida. Antes de enviar, el Front compara el UPC contra la lista ya cargada, pero la decisión final es de la API (unique en la base).
 
 ## Pruebas: Vitest en lugar de Jest
 
@@ -190,7 +209,7 @@ Cada desviación deliberada respecto del enunciado, con su motivo. El detalle t�
 4. **UPC como `CHAR(12)`.** La nota de HU-01 sugiere guardarlo como número; eso borra el cero inicial de `010433218194` y lo hace colisionar con `10433218194`. Se usa texto de 12 dígitos con `CHECK (upc_code ~ '^[0-9]{12}$')` y `UNIQUE`.
 5. **El borrado es `DELETE /products/:id`.** La ruta `GET /products/:id/delete` del enunciado no se implementa (404): un borrado por enlace se dispara abriendo una URL, desde cualquier página, contra un usuario autenticado.
 6. **Autorización por método HTTP.** `GET` para `admin` y `manager`; `POST`, `PUT`, `PATCH` y `DELETE` sólo para `admin`. La regla vive en un guard global, así que una ruta nueva de escritura queda protegida sin anotarla.
-7. **Las fechas de auditoría son de la base.** `date_added` y `updated_date` los asigna PostgreSQL (defaults + triggers) e ignoran lo que envíe el cliente. Es una desviación del criterio 7 de HU-02, que pide aceptar esas fechas del formulario; se prioriza que la auditoría temporal no dependa de lo que declare el cliente.
+7. **La auditoría es del servidor.** `date_added` y `updated_date` los asigna PostgreSQL (defaults + triggers) y `added_by`/`modified_by` salen de la sesión autenticada, no del formulario; el `ValidationPipe` descarta esos cuatro campos si llegan en el cuerpo. Es una desviación del criterio 7 de HU-02, que pide aceptar esas fechas y usuarios del formulario; se prioriza que la auditoría no dependa de lo que declare el cliente.
 8. **La carga inicial será un comando (`pnpm run load`), no `POST /load`.** Evita un endpoint sin autenticación. No se llama `import` porque `pnpm import` es un comando nativo de pnpm.
 9. **El `.env` no se versiona; se versiona su plantilla.** El enunciado pide un `.env` commiteado para que el evaluador levante el proyecto sin configurar nada. Se entrega `api/.env.example` con los mismos valores descartables y un solo paso (`cp .env.example .env`); versionar el archivo real normaliza subir secretos, y el `.gitignore` debería impedirlo siempre. La comodidad se conserva y el hábito peligroso no.
 10. **`products` no guarda `category_code`.** La categoría se deriva de la subcategoría, así que un producto no puede quedar en una categoría contradictoria.
