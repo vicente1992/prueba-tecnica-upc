@@ -3,7 +3,9 @@ import path from 'node:path';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { loadCatalog } from '../../src/catalog/load/catalog-loader';
 import {
+  findProductById,
   listCategories,
+  listProducts,
   listProductsBySubcategory,
   listSubcategories,
 } from '../../src/catalog/queries/catalog-queries';
@@ -134,5 +136,72 @@ describe('consultas de navegación del catálogo', () => {
 
     expect(counted).toBe(109);
     expect(await prisma.product.count()).toBe(109);
+  });
+});
+
+describe('consulta del catálogo completo', () => {
+  it('devuelve los 109 productos ordenados por identificador', async () => {
+    const products = await listProducts(prisma);
+
+    expect(products).toHaveLength(109);
+    expect(products.map((product) => product.id)).toEqual(
+      products.map((product) => product.id).sort((a, b) => a - b),
+    );
+  });
+
+  it('incluye los nueve campos de la lista con la jerarquía resuelta', async () => {
+    const [product] = await listProducts(prisma);
+
+    expect(typeof product.id).toBe('number');
+    expect(product.upcCode).toHaveLength(12);
+    expect(typeof product.upcCode).toBe('string');
+    expect(
+      product.upcDescription === null ||
+        typeof product.upcDescription === 'string',
+    ).toBe(true);
+    expect(product.categoryCode.length).toBeGreaterThan(0);
+    expect(product.categoryName.length).toBeGreaterThan(0);
+    expect(product.subcategoryCode.length).toBeGreaterThan(0);
+    expect(product.subcategoryName.length).toBeGreaterThan(0);
+    expect(product.dateAdded).toMatch(ISO_UTC);
+    expect(product.updatedDate).toMatch(ISO_UTC);
+  });
+
+  it('no duplica ni omite productos respecto de la tabla', async () => {
+    const products = await listProducts(prisma);
+    const stored = await prisma.product.findMany({ select: { id: true } });
+
+    expect(new Set(products.map((product) => product.id)).size).toBe(products.length);
+    expect(products.map((product) => product.id).sort((a, b) => a - b)).toEqual(
+      stored.map((product) => product.id).sort((a, b) => a - b),
+    );
+  });
+
+  it('preserva el cero inicial del UPC en la lista', async () => {
+    const products = await listProducts(prisma);
+    const leadingZero = products.find(
+      (product) => product.upcCode === '010433218194',
+    );
+
+    expect(leadingZero).toBeDefined();
+  });
+
+  it('encuentra un producto por identificador con sus campos de auditoría', async () => {
+    const [first] = await listProducts(prisma);
+    const product = await findProductById(prisma, first.id);
+
+    expect(product).not.toBeNull();
+    expect(product!.id).toBe(first.id);
+    expect(product!.upcCode).toBe(first.upcCode);
+    expect(product!.categoryName).toBe(first.categoryName);
+    expect(product!.subcategoryName).toBe(first.subcategoryName);
+    expect(product!.addedBy.length).toBeGreaterThan(0);
+    expect(product!.modifiedBy.length).toBeGreaterThan(0);
+    expect(product!.dateAdded).toMatch(ISO_UTC);
+    expect(product!.updatedDate).toMatch(ISO_UTC);
+  });
+
+  it('devuelve null cuando el identificador no existe', async () => {
+    await expect(findProductById(prisma, 999999)).resolves.toBeNull();
   });
 });
