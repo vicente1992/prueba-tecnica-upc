@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { authorizedFetch } from '@/lib/api-client';
 import { clearSession, type Session } from '@/lib/session';
 
-const WRITE_NOTICE = 'Las rutas de escritura llegan con HU-04; el permiso lo decidirá el servidor.';
+const WRITE_NOTICE = 'Las rutas de escritura llegan con HU-02; el permiso lo decidirá el servidor.';
 
 export function useSessionSummary(session: Session) {
   const router = useRouter();

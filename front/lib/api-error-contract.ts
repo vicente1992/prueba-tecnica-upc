@@ -3,6 +3,7 @@ export type ApiErrorCode =
   | 'validation'
   | 'session-expired'
   | 'forbidden'
+  | 'not-found'
   | 'server-error'
   | 'offline';
 
@@ -17,6 +18,7 @@ export const MESSAGES: Record<ApiErrorCode, string> = {
   validation: 'Revisá los datos del formulario.',
   'session-expired': 'Tu sesión terminó. Volvé a ingresar.',
   forbidden: 'No tenés permiso para esta operación.',
+  'not-found': 'No encontramos ese producto.',
   'server-error': 'El servidor no pudo completar la operación.',
   offline: 'No se pudo conectar con el servidor.',
 };

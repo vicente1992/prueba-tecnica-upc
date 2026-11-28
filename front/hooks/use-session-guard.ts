@@ -15,7 +15,8 @@ export function useSessionGuard() {
       setSession(current);
       setState(current ? 'autenticado' : 'anonimo');
       if (!current) {
-        router.replace(`/login?next=${encodeURIComponent('/panel')}`);
+        const next = window.location.pathname + window.location.search;
+        router.replace(`/login?next=${encodeURIComponent(next)}`);
       }
     }
 
